@@ -319,6 +319,17 @@ Structured, per-instance disclosure of AI assistance, reformatted in CISC 699 We
 - **Human Verification:** Every number was checked against the committed result files before the draft was shown.
 - **Final Student Revisions:** To be recorded when the student posts; the student posts and may edit before posting.
 
+## Entry 28 — Full Draft of the Final Report (This Document)
+
+- **Tool:** Claude (Anthropic, Claude Sonnet 5.5)
+- **Date / Phase:** Week 11 (2026-11-15), 11 Full Draft Submission
+- **Purpose:** Assemble the full draft of the final technical report from the student's own earlier submissions and repository evidence, and produce the new figures.
+- **Prompt / Task Summary:** Read the assignment and rubric; read Hard Stops 1 to 4, the midpoint memo, the results memo, the literature brief, the GRAD 695 report, `KNOWN_ISSUES.md`, the pre-registration, and the result files; write the report text and its generator; draw the system overview, evaluation design and results heatmap (the heatmap is rendered from `eval/results/ablation.json`); generate the case catalog and AHP judgment appendices from the committed JSON; embed this cumulative log.
+- **Output Used:** `docs/CISC699_Full_Draft_Final_Report.docx` and its PDF, the generator under `docs/evidence/sprint-6/`, and an evidence archive for audit.
+- **Affected Section / Artifact:** The whole report. No application code, fixture, annotation or result file was changed.
+- **Human Verification:** The generator asserts the headline numbers against `eval/results/ablation.json` and `docs/evidence/sprint-5/error-analysis.json` and stops if they differ. The test suite was re-run on 2026-11-15 (122 tests in 8 suites passed). The Wilson (1927) citation was checked against publisher metadata. Every figure was inspected after rendering and two layout defects were fixed. Not verified this session: the 14 other bibliography entries were verified in Weeks 3 and 4 (Entries 7 and 10) and were not re-fetched; prose was checked against the source documents, not re-derived.
+- **Final Student Revisions:** To be recorded after the student reads the draft. The two sections named in the feedback request were proposed by the assistant and need the student's confirmation.
+
 ---
 
 ## Prior AI Use (ISEM 502 / GRAD 695, narrative summary — predates this schema)
