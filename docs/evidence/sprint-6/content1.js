@@ -43,7 +43,7 @@ module.exports = function content1(ctx) {
 
   // ---------------- 1. AI usage log
   k.push(H1('1. AI Usage Log and Academic Integrity', { pageBreakBefore: true, before: 0 }));
-  k.push(P("As in my earlier submissions, this section leads. Claude (Anthropic, Claude Sonnet 5.5) assembled this draft from my own earlier submissions and the repository, wrote the report generator, and drew the three new figures. The argument is the one my earlier submissions already made, and I am responsible for every claim in it; this draft has not yet had a line-by-line read by me (see “Human verification” below). The complete cumulative log is Appendix D; Entry 28 is the entry for this document."));
+  k.push(P("As in my earlier submissions, this section leads. Claude (Anthropic, Claude Sonnet 5.5) assembled this draft from my own earlier submissions and the repository, wrote the report generator, and drew the three new figures. The argument is the one my earlier submissions already made, and I am responsible for every claim in it; I have reviewed page 2, this section, Section 10.3 and the limitation box, and the other sections have not had a line-by-line read by me (see “Human verification” below). The complete cumulative log is Appendix D; Entry 28 is the entry for this document."));
   k.push(tcap('Entry 28.', 'Full draft of the final report'));
   k.push(table([2300, 7060], ['Field', 'Detail'], [
     ['Tool', 'Claude (Anthropic, Claude Sonnet 5.5)'],
@@ -53,7 +53,7 @@ module.exports = function content1(ctx) {
     ['Output used', 'This document and its PDF, the generator under `docs/evidence/sprint-6/`, and the evidence archive.'],
     ['Affected section / artifact', 'The whole report. No application code, fixture, annotation or result file was changed.'],
     ['Human verification', 'The generator asserts the headline numbers against `eval/results/ablation.json` and `docs/evidence/sprint-5/error-analysis.json` and stops if they differ. The test suite was re-run on 2026-11-15: 122 tests in 8 suites passed. The Wilson (1927) citation was checked against publisher metadata. Every figure was inspected after rendering and two layout defects were fixed. **Not verified this session:** the other 14 bibliography entries (verified in Weeks 3 and 4, Entries 7 and 10, not re-fetched) and the prose, which was checked against my earlier documents rather than re-derived.'],
-    ['Final student revisions', 'To be recorded after I read the draft. The two sections named in the feedback request were proposed by the assistant and need my confirmation.'],
+    ['Final student revisions', 'On 2026-11-15 I reviewed page 2 (status and feedback request), Section 1 including this entry, Section 10.3 and the limitation box, and requested no changes. I confirmed the two sections named in the feedback request. I have not read the other sections line by line.'],
   ], { size: 16 }));
   k.push(gap(120));
   k.push(H3('What the AI did and what I decided across the project'));

@@ -328,7 +328,7 @@ Structured, per-instance disclosure of AI assistance, reformatted in CISC 699 We
 - **Output Used:** `docs/CISC699_Full_Draft_Final_Report.docx` and its PDF, the generator under `docs/evidence/sprint-6/`, and an evidence archive for audit.
 - **Affected Section / Artifact:** The whole report. No application code, fixture, annotation or result file was changed.
 - **Human Verification:** The generator asserts the headline numbers against `eval/results/ablation.json` and `docs/evidence/sprint-5/error-analysis.json` and stops if they differ. The test suite was re-run on 2026-11-15 (122 tests in 8 suites passed). The Wilson (1927) citation was checked against publisher metadata. Every figure was inspected after rendering and two layout defects were fixed. Not verified this session: the 14 other bibliography entries were verified in Weeks 3 and 4 (Entries 7 and 10) and were not re-fetched; prose was checked against the source documents, not re-derived.
-- **Final Student Revisions:** To be recorded after the student reads the draft. The two sections named in the feedback request were proposed by the assistant and need the student's confirmation.
+- **Final Student Revisions:** On 2026-11-15 the student reviewed page 2 (status and feedback request), Section 1 including this entry, Section 10.3 and the limitation box, and requested no changes; the two sections named in the feedback request were confirmed. The remaining sections have not had a line-by-line read by the student.
 
 ---
 
