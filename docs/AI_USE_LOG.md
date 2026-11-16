@@ -330,6 +330,17 @@ Structured, per-instance disclosure of AI assistance, reformatted in CISC 699 We
 - **Human Verification:** The generator asserts the headline numbers against `eval/results/ablation.json` and `docs/evidence/sprint-5/error-analysis.json` and stops if they differ. The test suite was re-run on 2026-11-15 (122 tests in 8 suites passed). The Wilson (1927) citation was checked against publisher metadata. Every figure was inspected after rendering and two layout defects were fixed. Not verified this session: the 14 other bibliography entries were verified in Weeks 3 and 4 (Entries 7 and 10) and were not re-fetched; prose was checked against the source documents, not re-derived.
 - **Final Student Revisions:** On 2026-11-15 the student reviewed page 2 (status and feedback request), Section 1 including this entry, Section 10.3 and the limitation box, and requested no changes; the two sections named in the feedback request were confirmed. The remaining sections have not had a line-by-line read by the student.
 
+## Entry 29 — Hard Stop 6 Walkthrough Script and Run Sheet (Draft)
+
+- **Tool:** Claude (Anthropic, Claude Sonnet 5.5)
+- **Date / Phase:** Week 11 (2026-11-15), preparation for Hard Stop 6
+- **Purpose:** Draft the run sheet and talking points for the recorded walkthrough that Hard Stop 6 requires, so the student can record it from structured notes.
+- **Prompt / Task Summary:** Read the Hard Stop 6 assignment and rubric and the Hard Stop 4 feedback; run every command the script tells the student to run (`npm run typecheck`, `npm test`, `npm run smoke`, `scripts/run-ablation.ts`, `scripts/error-analysis.ts`) and record the real output and timings; write a timed 10-minute run sheet with a confirmed-versus-unresolved card.
+- **Output Used:** `docs/HARDSTOP6_WALKTHROUGH_SCRIPT.docx` and its PDF. The talking points are suggestions for the student to adapt, not a transcript.
+- **Affected Section / Artifact:** None in the evidence. Running the ablation script rewrote `eval/results/ablation.json` once (only the `provenance.commit` field changed, results identical); the assistant restored the committed file with `git checkout` and documented the `--out` flag in the script.
+- **Human Verification:** Commands were executed and their output checked (122 tests in 8 suites passed; ablation hash `45369f37a0ab9a73…`; error analysis prints "5 of 5 F0 misses are the same pattern"). Line numbers in `match.ts` and `weights.ts` were read from the files. Not verified: the live-demo option was not run (it creates a case in the AWS account and posts to Slack); the remaining-work statuses depend on the instructor's feedback, which had not been posted.
+- **Final Student Revisions:** To be recorded when the student has recorded the walkthrough. The student should state in the recording that the talking points were drafted with AI assistance.
+
 ---
 
 ## Prior AI Use (ISEM 502 / GRAD 695, narrative summary — predates this schema)
