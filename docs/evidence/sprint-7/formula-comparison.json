@@ -1,0 +1,1208 @@
+{
+  "note": "POST-HOC comparison, computed after the pre-registered results were known. Does not replace eval/results/ablation.json.",
+  "tally": {
+    "equal": {
+      "n": 12,
+      "before": 7,
+      "scoringOnly": 7,
+      "after": 7,
+      "zeroSlotAwardsBefore": 0,
+      "zeroSlotAwardsScoringOnly": 0,
+      "zeroSlotAwardsAfter": 0,
+      "escalatedAfter": 0
+    },
+    "v1": {
+      "n": 12,
+      "before": 7,
+      "scoringOnly": 9,
+      "after": 10,
+      "zeroSlotAwardsBefore": 0,
+      "zeroSlotAwardsScoringOnly": 1,
+      "zeroSlotAwardsAfter": 0,
+      "escalatedAfter": 0
+    },
+    "blend": {
+      "n": 12,
+      "before": 7,
+      "scoringOnly": 10,
+      "after": 11,
+      "zeroSlotAwardsBefore": 0,
+      "zeroSlotAwardsScoringOnly": 1,
+      "zeroSlotAwardsAfter": 0,
+      "escalatedAfter": 0
+    },
+    "top": {
+      "n": 12,
+      "before": 7,
+      "scoringOnly": 10,
+      "after": 11,
+      "zeroSlotAwardsBefore": 0,
+      "zeroSlotAwardsScoringOnly": 1,
+      "zeroSlotAwardsAfter": 0,
+      "escalatedAfter": 0
+    }
+  },
+  "cells": [
+    {
+      "case": "SYN-01",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.054,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.03,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-01",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.027,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.003,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-01",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.0239,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.005,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-01",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.0185,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0111,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-02",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.048,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.048,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-02",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.054,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.054,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-02",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0603,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0603,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-02",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0603,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0603,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-03",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.018,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.018,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-03",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0135,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0135,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-03",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0151,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0151,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-03",
+      "set": "set1",
+      "annotatedBest": "A",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0151,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0151,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-04",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [
+        "A"
+      ],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.1815,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "C",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.1665,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-04",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [
+        "A"
+      ],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.0791,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": false,
+        "zeroSlotAward": true
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0578,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-04",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [
+        "A"
+      ],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.0178,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": false,
+        "zeroSlotAward": true
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0881,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-04",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [
+        "A"
+      ],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.0178,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": false,
+        "zeroSlotAward": true
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0881,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-05",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.06,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "C",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.024,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-05",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.039,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.006,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-05",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.0195,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0095,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-05",
+      "set": "set1",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "C",
+        "correct": false,
+        "gapToSecond": 0.014,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0155,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-09",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.162,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.126,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-09",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.243,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.189,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-09",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.2253,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.1937,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-09",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.2331,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.2035,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-10",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.2043,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.2028,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-10",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.1554,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.1539,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-10",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.1322,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.131,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-10",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.1096,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.1083,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-11",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.315,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.261,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-11",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.2115,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.0765,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-11",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.1467,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.0462,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-11",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.1391,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.0346,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-12",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.3615,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.267,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-12",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.2797,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": false,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.0435,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-12",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.1689,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0139,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-12",
+      "set": "set2",
+      "annotatedBest": "A",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": false,
+        "gapToSecond": 0.1689,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "A",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "A",
+        "correct": true,
+        "gapToSecond": 0.0139,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-13",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.033,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.033,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-13",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0878,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0877,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-13",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0552,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0552,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-13",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0552,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.0552,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-14",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.204,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.132,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-14",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.249,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.159,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-14",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.3156,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.2817,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-14",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.3156,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.2817,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-15",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "equal",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.4147,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.4116,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-15",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "v1",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.494,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.4878,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-15",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "blend",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.4761,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.4747,
+        "zeroSlotAward": false
+      }
+    },
+    {
+      "case": "SYN-15",
+      "set": "set2",
+      "annotatedBest": "B",
+      "method": "top",
+      "rejectedForNoSlots": [],
+      "before": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.4761,
+        "zeroSlotAward": false
+      },
+      "scoringOnly": {
+        "winner": "B",
+        "correct": true,
+        "zeroSlotAward": false
+      },
+      "after": {
+        "winner": "B",
+        "correct": true,
+        "gapToSecond": 0.4747,
+        "zeroSlotAward": false
+      }
+    }
+  ],
+  "resultHash": "4889003df6bed984459cc6b9d920a37d07acbf9652e74f1f034a0f558fb0c2f9"
+}

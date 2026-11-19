@@ -93,6 +93,7 @@ export class LambdaStack extends cdk.Stack {
       MODEL_ID,
       BID_WINDOW_SECONDS: String(BID_WINDOW_SEC),
       WEIGHTING_MODE:    'llm',   // llm | blend | top. 'llm' = original behaviour; rollback is setting this back to 'llm'.
+      SCORING_FORMULA:   'production',   // production | capacity-once. 'production' = original arithmetic; rollback is setting this back.
       NODE_OPTIONS:      '--enable-source-maps',
     };
 

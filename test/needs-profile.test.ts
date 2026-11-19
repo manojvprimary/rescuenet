@@ -131,14 +131,35 @@ describe('needs-profile handler', () => {
     expect(p.hardConstraints).toEqual(good.hardConstraints);
   });
 
-  it('blend mode: malformed model output falls back to STABLE_ROUTINE and still derives hard constraints from structured fields', async () => {
+  it('blend mode: malformed output on an injured report falls back to the highest-severity archetype and keeps the vet requirement', async () => {
     process.env.WEIGHTING_MODE = 'blend';
     sendBedrock.mockResolvedValue(reply('sorry, I cannot do that'));
-    await load()(event);
+    await load()(event);   // `event` carries photo injury indicators
+    const p = storedProfile();
+    expect(p.usedFallback).toBe(true);
+    expect(p.archetypeProbabilities).toEqual({ INJURED_CRITICAL: 1, URGENT_TRANSIENT: 0, STABLE_ROUTINE: 0 });
+    expect(p.hardConstraints).toEqual(['has_vet', 'accepts_species:cat']);
+  });
+
+  it('blend mode: malformed output on a report with no injury cue still falls back to STABLE_ROUTINE', async () => {
+    process.env.WEIGHTING_MODE = 'blend';
+    sendBedrock.mockResolvedValue(reply('sorry, I cannot do that'));
+    await load()({ detail: { caseId: 'c2', reportData: { species: 'dog', reporterSituation: 'A dog is wandering. No visible injuries.', imageAnalysis: { species: 'dog', injuryIndicators: [] } } } });
     const p = storedProfile();
     expect(p.usedFallback).toBe(true);
     expect(p.archetypeProbabilities).toEqual({ INJURED_CRITICAL: 0, URGENT_TRANSIENT: 0, STABLE_ROUTINE: 1 });
-    expect(p.hardConstraints).toEqual(['has_vet', 'accepts_species:cat']);
+    expect(p.hardConstraints).toEqual(['accepts_species:dog']);
+  });
+
+  it('blend mode: a Bedrock error on a TEXT-ONLY injury report (no photo indicators) gets the vet requirement and highest-severity weights (KI-23)', async () => {
+    process.env.WEIGHTING_MODE = 'blend';
+    sendBedrock.mockRejectedValue(new Error('ThrottlingException'));
+    await load()({ detail: { caseId: 'c3', reportData: { species: 'dog', reporterSituation: 'He was hit by a car, is bleeding and cannot stand.', imageAnalysis: { species: 'dog', injuryIndicators: [] } } } });
+    const p = storedProfile();
+    expect(p.usedFallback).toBe(true);
+    expect(p.archetypeProbabilities).toEqual({ INJURED_CRITICAL: 1, URGENT_TRANSIENT: 0, STABLE_ROUTINE: 0 });
+    expect(p.hardConstraints).toEqual(['has_vet', 'accepts_species:dog']);
+    expect(p.urgencyLevel).toBe('HIGH');
   });
 
   it('blend mode: a Bedrock error does not throw and lands on the fallback', async () => {

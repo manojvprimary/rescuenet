@@ -4,7 +4,7 @@ import { ddb, NeedsProfile } from '../shared/utils';
 import { deriveWeights, loadVectors, WEIGHTS_VERSION } from '../shared/weights';
 import {
   buildClassifierPrompt, buildV1UserPrompt, CLASSIFIER_SYSTEM_PROMPT, V1_SYSTEM_PROMPT, parseClassifierResponse, parseWeightingMode,
-  ruleBasedHardConstraints, WeightingMode,
+  failSafeArchetype, failSafeHardConstraints, WeightingMode,
 } from '../shared/needs-classifier';
 
 const bedrock = new BedrockRuntimeClient({ region: process.env.REGION });
@@ -75,7 +75,7 @@ export const handler = async (event: { detail: Record<string, unknown> }) => {
   return { statusCode: 200 };
 };
 
-// v2: the model classifies, code derives the weights. Any failure lands on the STABLE_ROUTINE AHP vector.
+// v2: the model classifies, code derives the weights. Any failure lands on a fallback AHP vector: INJURED_CRITICAL if the report may involve an injury, else STABLE_ROUTINE.
 async function buildArchetypeProfile(reportData: Record<string, unknown>, mode: Exclude<WeightingMode, 'llm'>): Promise<NeedsProfile> {
   let classified = null as ReturnType<typeof parseClassifierResponse>;
   try {
@@ -93,19 +93,20 @@ async function buildArchetypeProfile(reportData: Record<string, unknown>, mode: 
     }));
     const raw = JSON.parse(Buffer.from(response.body).toString());
     classified = parseClassifierResponse((raw.content?.[0]?.text ?? '') as string);
-    if (!classified) console.warn('Classifier output failed validation — using STABLE_ROUTINE fallback');
+    if (!classified) console.warn('Classifier output failed validation — using the fail-safe fallback');
   } catch (err) {
-    console.error('Bedrock failed — using STABLE_ROUTINE fallback:', (err as Error).message);
+    console.error('Bedrock failed — using the fail-safe fallback:', (err as Error).message);
   }
 
-  const derived = deriveWeights(classified?.archetypeProbabilities ?? null, loadVectors(), mode, WEIGHTS_VERSION);
-  const injured = ruleBasedHardConstraints(reportData).includes('has_vet');
+  // A failed classifier lands on the highest-severity archetype if the report may involve an injured animal, else STABLE_ROUTINE.
+  const derived = deriveWeights(classified?.archetypeProbabilities ?? null, loadVectors(), mode, WEIGHTS_VERSION, failSafeArchetype(reportData));
+  const injured = failSafeHardConstraints(reportData).includes('has_vet');
   return {
     // Hard constraints are never rescued or overridden by a weighted score; on failure they come from structured fields.
-    hardConstraints:        classified?.hardConstraints ?? ruleBasedHardConstraints(reportData),
+    hardConstraints:        classified?.hardConstraints ?? failSafeHardConstraints(reportData),
     softWeights:            derived.softWeights,
     urgencyLevel:           classified?.urgencyLevel ?? (injured ? 'HIGH' : 'MEDIUM'),
-    reasoning:              classified?.reasoning ?? 'Classifier unavailable or invalid — STABLE_ROUTINE fallback vector.',
+    reasoning:              classified?.reasoning ?? `Classifier unavailable or invalid — ${failSafeArchetype(reportData)} fallback vector.`,
     archetypeProbabilities: derived.archetypeProbabilities,
     weightsVersion:         derived.weightsVersion,
     weightingMode:          mode,

@@ -1,8 +1,10 @@
 import { QueryCommand, PutCommand, UpdateCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { ddb, putEvent, NeedsProfile, ShelterBid, ttl1h } from '../shared/utils';
 import { extractCaseSpecies } from '../shared/scoring';
-import { computeMatchScore, isEligible } from '../shared/match';
+import { computeMatchScore, hasOpenSlot, isEligibleUnder, parseScoringFormula } from '../shared/match';
 
+// SCORING_FORMULA (default 'production') selects the scoring arithmetic; 'capacity-once' is the revised formula (see shared/match.ts).
+const SCORING_FORMULA = parseScoringFormula(process.env.SCORING_FORMULA);
 const BID_WINDOW_MS = parseInt(process.env.BID_WINDOW_SECONDS ?? '15', 10) * 1000;
 
 export const handler = async (event: { 'detail-type': string; detail: Record<string, unknown> }) => {
@@ -102,13 +104,13 @@ async function scoreAndAssign(caseId: string) {
   // Enforce hard constraints
   const { hardConstraints, softWeights } = needsProfile;
   const eligible = bids.filter(bid => {
-    const ok = isEligible(bid, hardConstraints);
-    if (!ok) console.log(`  ${bid.shelterId} excluded: fails a hard constraint (${hardConstraints.join(', ')})`);
+    const ok = isEligibleUnder(SCORING_FORMULA, bid, hardConstraints);
+    if (!ok) console.log(`  ${bid.shelterId} excluded: ${hasOpenSlot(bid) ? `fails a hard constraint (${hardConstraints.join(', ')})` : 'no open intake slot or fails a hard constraint'}`);
     return ok;
   });
 
   if (eligible.length === 0) {
-    return escalate(caseId, 'All bids failed hard constraints.');
+    return escalate(caseId, SCORING_FORMULA === 'capacity-once' ? 'All bids failed hard constraints or had no open intake slot.' : 'All bids failed hard constraints.');
   }
 
   const caseSpecies = extractCaseSpecies(caseItem.reportData as Record<string, unknown> | undefined);
@@ -119,7 +121,7 @@ async function scoreAndAssign(caseId: string) {
   // Score each eligible bid using case-relative weights
   const scored = eligible.map(bid => ({
     ...bid,
-    matchScore: computeMatchScore(bid, caseLocation, shelterLocs[bid.shelterId] ?? {}, softWeights, caseSpecies),
+    matchScore: computeMatchScore(bid, caseLocation, shelterLocs[bid.shelterId] ?? {}, softWeights, caseSpecies, SCORING_FORMULA),
   })).sort((a, b) => b.matchScore - a.matchScore);
 
   const winner = scored[0];

@@ -2,6 +2,21 @@
 
 Format: newest first. Versions are git tags. Each entry lists what changed and what was deliberately not changed.
 
+## Unreleased (Hard Stop 6 work, 2026-11-18) — responding to Full Draft feedback
+
+### Added
+- `SCORING_FORMULA` flag (`production` default, `capacity-once`): capacity counts once in the score and a bid with no open slot is rejected before ranking (`lambda/shared/match.ts`, wired in `lambda/arbitrator/index.ts`, default set in `lib/stacks/lambda-stack.ts`). Off by default; not deployed.
+- Failed-classifier fail-safe in the v2 path: free-text injury cues, a vet requirement, and the highest-severity (INJURED_CRITICAL) fallback vector (`failSafeArchetype`, `failSafeHardConstraints`, optional `fallback` argument to `deriveWeights`).
+- `test/formula.test.ts` (48 tests) and three handler tests; `scripts/compare-formulas.ts` and `docs/evidence/sprint-7/formula-comparison.json` (post-hoc before/after on the 12 informative cases).
+
+### Changed
+- One existing test: a failed classifier on an injured report now expects the INJURED_CRITICAL vector (it expected STABLE_ROUTINE). Affects only `WEIGHTING_MODE=blend|top` on failure, and only when an injury cue is present.
+
+### Not changed (deliberately)
+- The production arithmetic when the flag is off (the 216-comparison oracle test still passes), `eval/results/ablation.json` and its hash `45369f37a0ab9a73…`, fixtures and annotations.
+
+---
+
 ## v0.5.0-results (2026-11-01) — CISC 699 Results and Limitations Memo
 
 ### Added

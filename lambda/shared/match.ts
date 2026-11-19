@@ -25,6 +25,27 @@ export function isEligible(bid: ShelterBid, hardConstraints: string[]): boolean 
   return true;
 }
 
+// ── Scoring formula flag (Hard Stop 6, responding to Full Draft feedback priority 2) ──
+// 'production' (default) is the original arithmetic, unchanged. 'capacity-once' is the evaluation's F1: open slots
+// feed only the long-term-care factor (they no longer also feed pickup urgency), and a bid with no open intake slot
+// is rejected before ranking. It stays off until its tests pass and is switched by the SCORING_FORMULA variable.
+export type ScoringFormula = 'production' | 'capacity-once';
+
+/** Anything other than the exact string 'capacity-once' (including undefined) means the original formula. */
+export function parseScoringFormula(raw: string | undefined | null): ScoringFormula {
+  return raw === 'capacity-once' ? 'capacity-once' : 'production';
+}
+
+/** True when the shelter reports at least one open intake slot. A missing count is treated as none. */
+export function hasOpenSlot(bid: ShelterBid): boolean {
+  return (bid.availableSlots ?? 0) > 0;
+}
+
+/** Eligibility under a formula: hard constraints always; plus an open slot under 'capacity-once'. */
+export function isEligibleUnder(formula: ScoringFormula, bid: ShelterBid, hardConstraints: string[]): boolean {
+  return isEligible(bid, hardConstraints) && (formula === 'production' || hasOpenSlot(bid));
+}
+
 // ── Case-relative match scoring ────────────────────────────────────────────
 export function computeMatchScore(
   bid:         ShelterBid,
@@ -32,11 +53,12 @@ export function computeMatchScore(
   shelterLoc:  Partial<{ lat: number; lng: number }>,
   weights:     NeedsProfile['softWeights'],
   caseSpecies?: string,
+  formula:     ScoringFormula = 'production',
 ): number {
   const vetScore   = bid.hasVetOnSite ? 1.00 : bid.vetCanBeArranged ? 0.60 : 0.00;
   const slotsNorm  = Math.min((bid.availableSlots ?? 0) / 5, 1.0);
   const windowNorm = Math.max(0, 1 - (bid.estimatedIntakeWindowMinutes ?? 60) / 120);
-  const urgScore   = (slotsNorm + windowNorm) / 2;
+  const urgScore   = formula === 'capacity-once' ? windowNorm : (slotsNorm + windowNorm) / 2;
   const specScore  = speciesMatchScore(bid.acceptedSpecies, caseSpecies);
 
   const dist     = bid.distanceKm ?? haversineKm(caseLoc?.lat, caseLoc?.lng, shelterLoc?.lat, shelterLoc?.lng);
@@ -59,6 +81,7 @@ export function factorContributions(
   shelterLoc:  Partial<{ lat: number; lng: number }>,
   weights:     NeedsProfile['softWeights'],
   caseSpecies?: string,
+  formula:     ScoringFormula = 'production',
 ): NeedsProfile['softWeights'] {
   const vetScore   = bid.hasVetOnSite ? 1.00 : bid.vetCanBeArranged ? 0.60 : 0.00;
   const slotsNorm  = Math.min((bid.availableSlots ?? 0) / 5, 1.0);
@@ -66,7 +89,7 @@ export function factorContributions(
   const dist       = bid.distanceKm ?? haversineKm(caseLoc?.lat, caseLoc?.lng, shelterLoc?.lat, shelterLoc?.lng);
   return {
     vet_care:               vetScore * weights.vet_care,
-    pickup_urgency:         ((slotsNorm + windowNorm) / 2) * weights.pickup_urgency,
+    pickup_urgency:         (formula === 'capacity-once' ? windowNorm : (slotsNorm + windowNorm) / 2) * weights.pickup_urgency,
     species_specialization: speciesMatchScore(bid.acceptedSpecies, caseSpecies) * weights.species_specialization,
     proximity:              Math.max(0, 1 - dist / 30) * weights.proximity,
     long_term_care:         slotsNorm * weights.long_term_care,
@@ -82,9 +105,10 @@ export function rankBids(
   caseLoc: { lat: number; lng: number },
   shelterLocs: Record<string, Partial<{ lat: number; lng: number }>>,
   caseSpecies?: string,
+  formula: ScoringFormula = 'production',
 ): ScoredBid[] {
   return bids
-    .filter(b => isEligible(b, needsProfile.hardConstraints))
-    .map(bid => ({ ...bid, matchScore: computeMatchScore(bid, caseLoc, shelterLocs[bid.shelterId] ?? {}, needsProfile.softWeights, caseSpecies) }))
+    .filter(b => isEligibleUnder(formula, b, needsProfile.hardConstraints))
+    .map(bid => ({ ...bid, matchScore: computeMatchScore(bid, caseLoc, shelterLocs[bid.shelterId] ?? {}, needsProfile.softWeights, caseSpecies, formula) }))
     .sort((a, b) => b.matchScore - a.matchScore);
 }

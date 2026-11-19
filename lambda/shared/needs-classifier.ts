@@ -5,7 +5,7 @@
 // Everything here is pure (no AWS clients) so the prompt, the response parser, and a rule-based
 // comparison classifier can be unit-tested and replayed offline.
 
-import { ARCHETYPES, Archetype, Probabilities, parseArchetypeProbabilities } from './weights';
+import { ARCHETYPES, Archetype, FALLBACK_ARCHETYPE, Probabilities, parseArchetypeProbabilities } from './weights';
 
 export type UrgencyLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -144,6 +144,32 @@ export function ruleBasedHardConstraints(reportData: Record<string, unknown>): s
   const species = ((image.species as string | undefined) ?? (reportData.species as string | undefined) ?? 'unknown').toLowerCase();
   const speciesConstraint = species === 'unknown' ? [] : [`accepts_species:${species}`];
   return injured ? ['has_vet', ...speciesConstraint] : speciesConstraint;
+}
+
+// ── Fail-safe for a failed classifier (Full Draft feedback priority 2; KI-23) ─────────────────────────────
+// Words in the free text that suggest an injured animal. Over-triggering is the safe direction here: it only
+// moves a failed classification to the highest-severity weights and adds a vet requirement.
+const NEGATED_INJURY = /\b(no|not|without|zero)\s+(visible\s+|apparent\s+|obvious\s+)?(injur\w*|wound\w*|bleed\w*|blood)|\buninjured\b|\bnot\s+(hurt|injured|bleeding)\b/gi;
+const INJURY_CUE = /\b(bleed\w*|blood\w*|injur\w*|hurt|wound\w*|broken|fractur\w*|limp\w*|hit by|struck|unresponsive|not moving|seizure\w*|(can'?t|cannot|unable to)\s+(stand|walk|move|get up))\b/i;
+
+/** True if the photo analysis lists injury indicators OR the reporter's text / condition mentions an injury (ignoring "no visible injuries"). */
+export function hasInjuryCue(reportData: Record<string, unknown>): boolean {
+  const image = (reportData.imageAnalysis ?? {}) as Record<string, unknown>;
+  if (Array.isArray(image.injuryIndicators) && image.injuryIndicators.length > 0) return true;
+  const text = [reportData.reporterSituation, reportData.condition, image.condition]
+    .filter((x): x is string => typeof x === 'string').join(' . ').replace(NEGATED_INJURY, ' ');
+  return INJURY_CUE.test(text);
+}
+
+/** The archetype to use when the classifier fails: the highest-severity one if an injury is possible, else the routine one. */
+export function failSafeArchetype(reportData: Record<string, unknown>): Archetype {
+  return hasInjuryCue(reportData) ? 'INJURED_CRITICAL' : FALLBACK_ARCHETYPE;
+}
+
+/** Hard constraints for a failed classifier: the structured-field rules, plus a vet requirement if the text suggests an injury. */
+export function failSafeHardConstraints(reportData: Record<string, unknown>): string[] {
+  const base = ruleBasedHardConstraints(reportData);
+  return hasInjuryCue(reportData) && !base.includes('has_vet') ? ['has_vet', ...base] : base;
 }
 
 export function ruleBasedClassify(reportData: Record<string, unknown>): ClassifierResult {

@@ -98,17 +98,20 @@ export function blendWeights(p: Probabilities, vectors: VectorSet): Weights {
  * Derives a case's softWeights from raw classifier output.
  * Invalid or missing output falls back to the STABLE_ROUTINE vector (an AHP vector, not a hand-coded constant).
  * mode 'blend' = full convex blend (ladder rung 1); 'top' = highest-probability archetype only (rung 2).
+ * `fallback` is the archetype used when the output is invalid; callers pass INJURED_CRITICAL when the report may
+ * involve an injured animal (see failSafeArchetype in needs-classifier.ts), so a failed classifier cannot under-protect it.
  */
 export function deriveWeights(
   modelOutput: unknown,
   vectors: VectorSet = loadVectors(),
   mode: BlendMode = 'blend',
   version: string = WEIGHTS_VERSION,
+  fallback: Archetype = FALLBACK_ARCHETYPE,
 ): DerivedWeights {
   const parsed = parseArchetypeProbabilities(modelOutput);
   const usedFallback = parsed === null;
   const p: Probabilities = usedFallback
-    ? { INJURED_CRITICAL: 0, URGENT_TRANSIENT: 0, STABLE_ROUTINE: 1 }
+    ? (Object.fromEntries(ARCHETYPES.map(a => [a, a === fallback ? 1 : 0])) as Probabilities)
     : normalize(parsed);
   const softWeights = mode === 'top' ? { ...vectors[topArchetype(p)] } : blendWeights(p, vectors);
   return { softWeights, archetypeProbabilities: p, weightsVersion: version, usedFallback };
