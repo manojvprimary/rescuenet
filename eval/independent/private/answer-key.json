@@ -1,0 +1,145 @@
+{
+  "seed": 20261123,
+  "note": "Do NOT give this file to the annotator. Maps blind case codes and shelter letters back to fixtures.",
+  "key": {
+    "C01": {
+      "caseId": "SYN-14",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-A",
+        "Q": "shelter-B"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C02": {
+      "caseId": "SYN-16",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-A",
+        "Q": "shelter-B"
+      },
+      "existingLabel": "shelter-A"
+    },
+    "C03": {
+      "caseId": "SYN-10",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-A",
+        "Q": "shelter-B"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C04": {
+      "caseId": "SYN-02",
+      "set": 1,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-C",
+        "R": "shelter-A"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C05": {
+      "caseId": "SYN-03",
+      "set": 1,
+      "shelters": {
+        "P": "shelter-A",
+        "Q": "shelter-B"
+      },
+      "existingLabel": "shelter-A"
+    },
+    "C06": {
+      "caseId": "SYN-09",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-A"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C07": {
+      "caseId": "SYN-11",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-A"
+      },
+      "existingLabel": "shelter-A"
+    },
+    "C08": {
+      "caseId": "SYN-01",
+      "set": 1,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-C",
+        "R": "shelter-A"
+      },
+      "existingLabel": "shelter-A"
+    },
+    "C09": {
+      "caseId": "SYN-12",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-A"
+      },
+      "existingLabel": "shelter-A"
+    },
+    "C10": {
+      "caseId": "SYN-05",
+      "set": 1,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-C",
+        "R": "shelter-A"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C11": {
+      "caseId": "SYN-04",
+      "set": 1,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-C",
+        "R": "shelter-A"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C12": {
+      "caseId": "SYN-06",
+      "set": 1,
+      "shelters": {
+        "P": "shelter-A",
+        "Q": "shelter-B"
+      },
+      "existingLabel": "TIE"
+    },
+    "C13": {
+      "caseId": "SYN-07",
+      "set": 1,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-A"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C14": {
+      "caseId": "SYN-13",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-A"
+      },
+      "existingLabel": "shelter-B"
+    },
+    "C15": {
+      "caseId": "SYN-15",
+      "set": 2,
+      "shelters": {
+        "P": "shelter-B",
+        "Q": "shelter-A"
+      },
+      "existingLabel": "shelter-B"
+    }
+  }
+}
