@@ -1,0 +1,20 @@
+case,choice (letter or TIE),reason (one line)
+C01,TIE,"both are almost the same, except distance and open slots."
+C02,P,"cat has to travel shorter distance."
+C03,Q,"reach shelter quicker and also more open slots could help dog receive more attention."
+C04,P,"it is closer than Q"
+C05,P,"it is closer than Q"
+C06,P,"Vet is on site and available to assist immediately."
+C07,P,"Vet can have a look regardless. "
+C08,R,"it is the closest and time is of the essence since cat is injured badly. "
+C09,Q,"Lesser time to take the animal will reduce risk since it's darting toward traffic."
+C10,P,"Lesser distance and vet in site"
+C11,P,"open slot, lesser time. "
+C12,TIE,"both options are identical"
+C13,P,"vet is needed due to injury"
+C14,P,"takes rabbit"
+C15,P,"live data and higher confidence."
+META-experience,"over 3 years",
+META-seen-project-before,"no",
+META-minutes,24,(this session only)
+META-notes,"",

@@ -1,0 +1,81 @@
+{
+  "note": "EXPLORATORY post hoc re-scoring against the independent annotator; does not replace eval/results/ablation.json",
+  "changedLabels": [
+    {
+      "case": "SYN-11",
+      "original": "shelter-A",
+      "independent": "shelter-B"
+    },
+    {
+      "case": "SYN-14",
+      "original": "shelter-B",
+      "independent": "TIE"
+    }
+  ],
+  "original": {
+    "n": 12,
+    "byMethod": {
+      "equal": {
+        "F0": 7,
+        "F1": 7,
+        "F2": 7,
+        "F3": 8,
+        "revised": 7
+      },
+      "v1": {
+        "F0": 7,
+        "F1": 9,
+        "F2": 8,
+        "F3": 10,
+        "revised": 10
+      },
+      "blend": {
+        "F0": 7,
+        "F1": 10,
+        "F2": 8,
+        "F3": 11,
+        "revised": 11
+      },
+      "top": {
+        "F0": 7,
+        "F1": 10,
+        "F2": 9,
+        "F3": 11,
+        "revised": 11
+      }
+    }
+  },
+  "independent": {
+    "n": 11,
+    "byMethod": {
+      "equal": {
+        "F0": 7,
+        "F1": 7,
+        "F2": 7,
+        "F3": 8,
+        "revised": 7
+      },
+      "v1": {
+        "F0": 7,
+        "F1": 9,
+        "F2": 8,
+        "F3": 8,
+        "revised": 10
+      },
+      "blend": {
+        "F0": 7,
+        "F1": 10,
+        "F2": 8,
+        "F3": 9,
+        "revised": 11
+      },
+      "top": {
+        "F0": 7,
+        "F1": 10,
+        "F2": 9,
+        "F3": 9,
+        "revised": 11
+      }
+    }
+  }
+}

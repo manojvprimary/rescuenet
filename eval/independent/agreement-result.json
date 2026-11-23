@@ -1,0 +1,139 @@
+{
+  "responses": "eval/independent/response-completed.csv",
+  "n": 15,
+  "agreement": 0.8666666666666667,
+  "kappa": 0.7540983606557379,
+  "set1": {
+    "n": 7,
+    "agreement": 1,
+    "kappa": 1
+  },
+  "set2": {
+    "n": 8,
+    "agreement": 0.75,
+    "kappa": 0.5151515151515151
+  },
+  "problems": [],
+  "detail": [
+    {
+      "code": "C01",
+      "caseId": "SYN-14",
+      "set": 2,
+      "existing": "shelter-B",
+      "independent": "TIE",
+      "agree": 0
+    },
+    {
+      "code": "C02",
+      "caseId": "SYN-16",
+      "set": 2,
+      "existing": "shelter-A",
+      "independent": "shelter-A",
+      "agree": 1
+    },
+    {
+      "code": "C03",
+      "caseId": "SYN-10",
+      "set": 2,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    },
+    {
+      "code": "C04",
+      "caseId": "SYN-02",
+      "set": 1,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    },
+    {
+      "code": "C05",
+      "caseId": "SYN-03",
+      "set": 1,
+      "existing": "shelter-A",
+      "independent": "shelter-A",
+      "agree": 1
+    },
+    {
+      "code": "C06",
+      "caseId": "SYN-09",
+      "set": 2,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    },
+    {
+      "code": "C07",
+      "caseId": "SYN-11",
+      "set": 2,
+      "existing": "shelter-A",
+      "independent": "shelter-B",
+      "agree": 0
+    },
+    {
+      "code": "C08",
+      "caseId": "SYN-01",
+      "set": 1,
+      "existing": "shelter-A",
+      "independent": "shelter-A",
+      "agree": 1
+    },
+    {
+      "code": "C09",
+      "caseId": "SYN-12",
+      "set": 2,
+      "existing": "shelter-A",
+      "independent": "shelter-A",
+      "agree": 1
+    },
+    {
+      "code": "C10",
+      "caseId": "SYN-05",
+      "set": 1,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    },
+    {
+      "code": "C11",
+      "caseId": "SYN-04",
+      "set": 1,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    },
+    {
+      "code": "C12",
+      "caseId": "SYN-06",
+      "set": 1,
+      "existing": "TIE",
+      "independent": "TIE",
+      "agree": 1
+    },
+    {
+      "code": "C13",
+      "caseId": "SYN-07",
+      "set": 1,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    },
+    {
+      "code": "C14",
+      "caseId": "SYN-13",
+      "set": 2,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    },
+    {
+      "code": "C15",
+      "caseId": "SYN-15",
+      "set": 2,
+      "existing": "shelter-B",
+      "independent": "shelter-B",
+      "agree": 1
+    }
+  ]
+}
