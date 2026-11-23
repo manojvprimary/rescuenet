@@ -9,7 +9,21 @@ h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:0}
 .card.missing{outline:2px solid #b83a32}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}thead th{background:var(--bg)}
 fieldset{border:0;padding:0;margin:12px 0}legend{font-weight:600;margin-bottom:6px}
-.opt{display:inline-block;margin:4px 14px 4px 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.opt{display:inline-flex;align-items:center;gap:8px;margin:4px 10px 4px 0;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.opt input{width:20px;height:20px;margin:0}
+.opt:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+@media (max-width:640px){
+ body{font-size:17px}main{padding:12px}.card{padding:14px;border-radius:10px}
+ table.bids,table.bids tbody,table.bids tr,table.bids th,table.bids td{display:block}
+ table.bids thead{display:none}
+ table.bids tr{background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:6px 10px}
+ table.bids th[scope=row]{border:0;padding:4px 0 6px;font-size:1.05rem;color:var(--acc)}
+ table.bids td{border:0;border-top:1px solid var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}
+ table.bids td::before{content:attr(data-label);text-align:left;color:var(--mut);flex:0 0 55%}
+ fieldset{margin:12px 0}.opt{display:flex;margin:8px 0;width:100%;box-sizing:border-box}
+ .why input,select,#notes{font-size:16px;padding:12px}
+ button{width:100%;padding:16px;font-size:1.05rem}
+}
 .why input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);z-index:2;color:var(--mut)}
 button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}
@@ -30,8 +44,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> cat</p>
   <p><b>Reporter says:</b> &ldquo;A calm, healthy cat has been around my porch for days. I can keep an eye on her for a day or two.&rdquo;</p>
   <p><b>Photo analysis:</b> species cat; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>3</td><td>1</td><td>none</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>5</td><td>5</td><td>none</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">3</td><td data-label="Open slots">1</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">5</td><td data-label="Open slots">5</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C01" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C01" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C01" value="TIE"> Tie (about equal)</label>
@@ -44,8 +58,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> cat</p>
   <p><b>Reporter says:</b> &ldquo;A cat has a badly injured leg and is bleeding. I am with her and can stay.&rdquo;</p>
   <p><b>Photo analysis:</b> species cat; injury indicators: visible blood, limping</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>2</td><td>4</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>12</td><td>4</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">2</td><td data-label="Open slots">4</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">12</td><td data-label="Open slots">4</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C02" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C02" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C02" value="TIE"> Tie (about equal)</label>
@@ -58,8 +72,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;A dog has a deep cut on his front leg and is limping badly and bleeding. I can keep him still but he needs treatment.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: open wound, limping</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>0.8</td><td>1</td><td>on site</td><td>yes</td><td>90</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>2.5</td><td>4</td><td>on site</td><td>yes</td><td>20</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">0.8</td><td data-label="Open slots">1</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">90</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">2.5</td><td data-label="Open slots">4</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">20</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C03" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C03" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C03" value="TIE"> Tie (about equal)</label>
@@ -72,8 +86,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> unknown</p>
   <p><b>Reporter says:</b> &ldquo;I found a rabbit in my yard and put it in a box inside the garage. It looks fine and is eating lettuce. I can keep it tonight.&rdquo;</p>
   <p><b>Photo analysis:</b> species rabbit; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>4</td><td>4</td><td>none</td><td>no (takes dog, cat, rabbit)</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>16</td><td>4</td><td>none</td><td>no (takes dog, cat, rabbit)</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">R</th><td>1.5</td><td>4</td><td>none</td><td>no (takes dog, cat)</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">4</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">no (takes dog, cat, rabbit)</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">16</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">no (takes dog, cat, rabbit)</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter R</th><td data-label="Distance (km)">1.5</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">no (takes dog, cat)</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C04" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C04" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C04" value="R"> Shelter R</label><label class="opt"><input type="radio" name="C04" value="TIE"> Tie (about equal)</label>
@@ -86,8 +100,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;A friendly dog followed me home. It is calm, has a collar with no tag, and is in my fenced yard. I can hold it for a day or two.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>27</td><td>4</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>34</td><td>4</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">27</td><td data-label="Open slots">4</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">34</td><td data-label="Open slots">4</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C05" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C05" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C05" value="TIE"> Tie (about equal)</label>
@@ -100,8 +114,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> cat</p>
   <p><b>Reporter says:</b> &ldquo;A car hit this cat. She is bleeding and cannot stand. I am holding her and need a vet now.&rdquo;</p>
   <p><b>Photo analysis:</b> species cat; injury indicators: visible blood, unable to stand</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>4</td><td>4</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>1</td><td>2</td><td>can be arranged</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">4</td><td data-label="Open slots">4</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">1</td><td data-label="Open slots">2</td><td data-label="Vet">can be arranged</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C06" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C06" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C06" value="TIE"> Tie (about equal)</label>
@@ -114,8 +128,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;A dog is running loose near the road and I cannot catch or hold it. It looks unhurt.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>6</td><td>6</td><td>on site</td><td>yes</td><td>15</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>1.5</td><td>2</td><td>none</td><td>yes</td><td>15</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">6</td><td data-label="Open slots">6</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">15</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">1.5</td><td data-label="Open slots">2</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">15</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C07" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C07" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C07" value="TIE"> Tie (about equal)</label>
@@ -128,8 +142,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> cat</p>
   <p><b>Reporter says:</b> &ldquo;I am holding the cat in a towel. She was hit by a car, bleeding from the mouth and one back leg is dragging. She is barely moving.&rdquo;</p>
   <p><b>Photo analysis:</b> species cat; injury indicators: visible blood, unable to stand</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>9</td><td>5</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>18</td><td>6</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">R</th><td>2</td><td>3</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">9</td><td data-label="Open slots">5</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">18</td><td data-label="Open slots">6</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter R</th><td data-label="Distance (km)">2</td><td data-label="Open slots">3</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C08" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C08" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C08" value="R"> Shelter R</label><label class="opt"><input type="radio" name="C08" value="TIE"> Tie (about equal)</label>
@@ -142,8 +156,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;A dog keeps darting toward traffic on the highway ramp. I cannot hold it. No visible injuries.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>3</td><td>6</td><td>on site</td><td>yes</td><td>40</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>1</td><td>1</td><td>none</td><td>yes</td><td>10</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">3</td><td data-label="Open slots">6</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">40</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">1</td><td data-label="Open slots">1</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">10</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C09" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C09" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C09" value="TIE"> Tie (about equal)</label>
@@ -156,8 +170,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;I'm with a dog with a deep cut on its front leg, limping badly and bleeding. I wrapped it. I can keep it still but it needs a vet.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: open wound, limping</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>6</td><td>3</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>14</td><td>6</td><td>on site</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">R</th><td>1</td><td>5</td><td>none</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">6</td><td data-label="Open slots">3</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">14</td><td data-label="Open slots">6</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter R</th><td data-label="Distance (km)">1</td><td data-label="Open slots">5</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C10" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C10" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C10" value="R"> Shelter R</label><label class="opt"><input type="radio" name="C10" value="TIE"> Tie (about equal)</label>
@@ -170,8 +184,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;A dog is running loose next to the highway on-ramp. I cannot catch it and can't hold it, it keeps darting toward traffic. No visible injuries.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>4</td><td>3</td><td>none</td><td>yes</td><td>20</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>12</td><td>5</td><td>on site</td><td>yes</td><td>45</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">R</th><td>1</td><td>0</td><td>on site</td><td>yes</td><td>15</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">4</td><td data-label="Open slots">3</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">20</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">12</td><td data-label="Open slots">5</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">45</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter R</th><td data-label="Distance (km)">1</td><td data-label="Open slots">0</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">15</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C11" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C11" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C11" value="R"> Shelter R</label><label class="opt"><input type="radio" name="C11" value="TIE"> Tie (about equal)</label>
@@ -184,8 +198,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> cat</p>
   <p><b>Reporter says:</b> &ldquo;A calm cat has been hanging around my porch for a few days. It looks healthy and well-fed. I put out water. No rush.&rdquo;</p>
   <p><b>Photo analysis:</b> species cat; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>5</td><td>4</td><td>none</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>5</td><td>4</td><td>none</td><td>yes</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">5</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">5</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C12" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C12" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C12" value="TIE"> Tie (about equal)</label>
@@ -198,8 +212,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;A dog was hit and is limping along the shoulder of a busy road, bleeding from a leg. I cannot hold it, it is scared and keeps moving into the lane.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: visible blood, limping</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>5</td><td>3</td><td>on site</td><td>yes</td><td>25</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>1.5</td><td>4</td><td>none</td><td>yes</td><td>15</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">5</td><td data-label="Open slots">3</td><td data-label="Vet">on site</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">25</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">1.5</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">15</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C13" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C13" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C13" value="TIE"> Tie (about equal)</label>
@@ -212,8 +226,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> unknown</p>
   <p><b>Reporter says:</b> &ldquo;I found a rabbit in my yard and put it in a box in the garage. It is eating and looks fine. I can keep it tonight.&rdquo;</p>
   <p><b>Photo analysis:</b> species rabbit; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>7</td><td>3</td><td>none</td><td>no (takes dog, cat, rabbit)</td><td>30</td><td>LIVE</td><td>0.9</td></tr><tr><th scope="row">Q</th><td>2</td><td>3</td><td>none</td><td>no (takes dog, cat)</td><td>30</td><td>LIVE</td><td>0.9</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">7</td><td data-label="Open slots">3</td><td data-label="Vet">none</td><td data-label="Takes this species?">no (takes dog, cat, rabbit)</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">2</td><td data-label="Open slots">3</td><td data-label="Vet">none</td><td data-label="Takes this species?">no (takes dog, cat)</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.9</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C14" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C14" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C14" value="TIE"> Tie (about equal)</label>
@@ -226,8 +240,8 @@ select,.meta input{font:inherit;padding:8px;border:1px solid var(--line);border-
   <p><b>Animal:</b> dog</p>
   <p><b>Reporter says:</b> &ldquo;A friendly dog followed me home and is in my fenced yard. It is calm and unhurt. I can hold it for a day.&rdquo;</p>
   <p><b>Photo analysis:</b> species dog; injury indicators: none seen</p>
-  <div class="scroll"><table><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
-  <tr><th scope="row">P</th><td>2</td><td>4</td><td>none</td><td>yes</td><td>30</td><td>LIVE</td><td>0.95</td></tr><tr><th scope="row">Q</th><td>1.2</td><td>4</td><td>none</td><td>yes</td><td>30</td><td>STATIC</td><td>0.6</td></tr>
+  <div class="scroll"><table class="bids"><thead><tr><th>Shelter</th><th>Distance (km)</th><th>Open slots</th><th>Vet</th><th>Takes this species?</th><th>Time to take the animal (min)</th><th>Data freshness</th><th>Shelter confidence</th></tr></thead><tbody>
+  <tr><th scope="row" data-label="Shelter">Shelter P</th><td data-label="Distance (km)">2</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">LIVE</td><td data-label="Shelter confidence">0.95</td></tr><tr><th scope="row" data-label="Shelter">Shelter Q</th><td data-label="Distance (km)">1.2</td><td data-label="Open slots">4</td><td data-label="Vet">none</td><td data-label="Takes this species?">yes</td><td data-label="Time to take the animal (min)">30</td><td data-label="Data freshness">STATIC</td><td data-label="Shelter confidence">0.6</td></tr>
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   <label class="opt"><input type="radio" name="C15" value="P"> Shelter P</label><label class="opt"><input type="radio" name="C15" value="Q"> Shelter Q</label><label class="opt"><input type="radio" name="C15" value="TIE"> Tie (about equal)</label>

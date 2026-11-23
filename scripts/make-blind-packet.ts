@@ -83,8 +83,8 @@ function buildForm(cases: FormCase[]): string {
   <p><b>Animal:</b> ${esc(c.animal)}</p>
   <p><b>Reporter says:</b> &ldquo;${esc(c.report)}&rdquo;</p>
   <p><b>Photo analysis:</b> ${esc(c.photo)}</p>
-  <div class="scroll"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
-  ${c.rows.map(r => `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row">${esc(x)}</th>` : `<td>${esc(x)}</td>`)).join('')}</tr>`).join('')}
+  <div class="scroll"><table class="bids"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+  ${c.rows.map(r => `<tr>${r.map((x, i) => (i === 0 ? `<th scope="row" data-label="Shelter">Shelter ${esc(x)}</th>` : `<td data-label="${esc(head[i])}">${esc(x)}</td>`)).join('')}</tr>`).join('')}
   </tbody></table></div>
   <fieldset><legend>Which shelter should get this animal?</legend>
   ${[...c.rows.map(r => r[0]), 'TIE'].map(L => `<label class="opt"><input type="radio" name="${c.code}" value="${L}"> ${L === 'TIE' ? 'Tie (about equal)' : 'Shelter ' + L}</label>`).join('')}
@@ -102,7 +102,21 @@ h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:0}
 .card.missing{outline:2px solid #b83a32}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}thead th{background:var(--bg)}
 fieldset{border:0;padding:0;margin:12px 0}legend{font-weight:600;margin-bottom:6px}
-.opt{display:inline-block;margin:4px 14px 4px 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.opt{display:inline-flex;align-items:center;gap:8px;margin:4px 10px 4px 0;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.opt input{width:20px;height:20px;margin:0}
+.opt:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+@media (max-width:640px){
+ body{font-size:17px}main{padding:12px}.card{padding:14px;border-radius:10px}
+ table.bids,table.bids tbody,table.bids tr,table.bids th,table.bids td{display:block}
+ table.bids thead{display:none}
+ table.bids tr{background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:6px 10px}
+ table.bids th[scope=row]{border:0;padding:4px 0 6px;font-size:1.05rem;color:var(--acc)}
+ table.bids td{border:0;border-top:1px solid var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}
+ table.bids td::before{content:attr(data-label);text-align:left;color:var(--mut);flex:0 0 55%}
+ fieldset{margin:12px 0}.opt{display:flex;margin:8px 0;width:100%;box-sizing:border-box}
+ .why input,select,#notes{font-size:16px;padding:12px}
+ button{width:100%;padding:16px;font-size:1.05rem}
+}
 .why input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .bar{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);z-index:2;color:var(--mut)}
 button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}
