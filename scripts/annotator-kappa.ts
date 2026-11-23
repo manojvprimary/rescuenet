@@ -30,6 +30,7 @@ const rows = parseCsv(fs.readFileSync(path.resolve(csvPath), 'utf8')).slice(1);
 const mine: string[] = [], theirs: string[] = [], detail: Array<Record<string, string | number>> = [];
 const problems: string[] = [];
 for (const [code, choiceRaw] of rows.map(r => [r[0]?.trim(), r[1]?.trim()])) {
+  if (code.startsWith('META')) { console.log(`${code}: ${choiceRaw}`); continue; }
   const k = keyFile[code]; if (!k) { problems.push(`unknown case code "${code}"`); continue; }
   const c = (choiceRaw || '').toUpperCase();
   if (!c) { problems.push(`${code}: no answer`); continue; }
