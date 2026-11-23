@@ -4,7 +4,7 @@ const H = require('./helpers');
 const { P, H1, H2, H3, bullet, numbered, table, callout, code, gap, figure, capRuns, tcap, note, Paragraph, TextRun, AlignmentType, COL, SANS, BODY } = H;
 const FIG = (f) => path.join(__dirname, 'fig', f);
 const FIGSRC = (d, f) => path.join(__dirname, 'fig', d, f);
-const REPO = '/Users/manoj/Downloads/rescuenet';
+const REPO = process.env.RESCUENET_REPO || path.resolve(__dirname, '..', '..', '..');   // repository root, found relative to this file
 
 module.exports = function content1(ctx) {
   const R = ctx.ref;
@@ -13,37 +13,43 @@ module.exports = function content1(ctx) {
   // ---------------- Title block and abstract
   k.push(new Paragraph({ spacing: { before: 200, after: 60 }, children: [new TextRun({ text: 'CISC 699 Applied Project in Computer Information Sciences', font: SANS, size: 19, color: COL.grey })] }));
   k.push(new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'Calibrated Multi-Factor Case Routing for RescueNet', font: SANS, size: 44, bold: true, color: COL.dark })] }));
-  k.push(new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: 'Full draft of the final technical report', font: SANS, size: 26, color: COL.teal })] }));
+  k.push(new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: 'Revised draft of the final technical report (Hard Stop 6)', font: SANS, size: 26, color: COL.teal })] }));
   k.push(table([2100, 7260], null, [
     ['**Student**', 'Manoj Venkatachalaiah'],
     ['**Instructor**', 'Majid Shaalan, Ph.D.'],
-    ['**Assignment**', '11 Full Draft Submission (due November 15, 2026, 11:59 PM EST)'],
-    ['**Prepared**', 'November 15, 2026'],
-    ['**Repository**', 'github.com/manojvprimary/rescuenet (private), branch `sprint-6/full-draft`, tag `v0.6.0-full-draft`. A self-contained evidence archive is submitted with this report (Appendix A).'],
+    ['**Assignment**', '12 Hard Stop 6: Draft Report, Deck, and Final Test Evidence (due November 22, 2026, 11:59 PM EST). Revises the Assignment 11 Full Draft after the instructor’s feedback of November 17.'],
+    ['**Prepared**', 'November 22, 2026'],
+    ['**Repository**', 'github.com/manojvprimary/rescuenet (private), branch `sprint-7/hard-stop-6` (the Full Draft is tag `v0.6.0-full-draft`). A self-contained evidence archive is submitted with this report (Appendix A).'],
   ], { size: 17 }));
   k.push(gap(160));
   k.push(H2('Abstract', { before: 120 }));
   k.push(P("RescueNet is a multi-agent system on AWS that routes reports of stray, injured and lost animals to animal shelters. Shelters bid on each case and an arbitrator scores the bids with a weighted match function. This project hardened that routing decision before any real shelter is asked to depend on it. I audited the deployed scoring function and documented its defects. I replaced the scoring weights that a language model wrote anew for every case with a reproducible design: three Analytic Hierarchy Process (AHP) weight vectors, blended per case by the probabilities a temperature-0 classifier assigns to three case archetypes, and deployed behind a configuration flag so that rollback is a setting change. I then built a pre-registered evaluation harness and ran a 4 × 4 ablation of four scoring formulas against four weighting methods on 16 synthetic cases."));
-  k.push(P("The main finding is negative and bounded. With the production formula, all four weighting methods, including equal weights, route the same 7 of 12 informative cases to the annotated best shelter, so the weighting method was not what limited correctness. All five misses share one pattern: a farther shelter with more open slots outranks a nearer one, because open capacity enters the score twice. Counting capacity once raises correct routing to 9 or 10 of 12 when weights are case-specific, and to 11 of 12 when combined with a 10 km distance scale, but no contrast is statistically significant (the best is 3 cases to 0, p = 0.25). The cases are synthetic, were annotated by one person, and half of them (7 of the 12 informative ones) were written by the AI assistant, so the results are not an estimate of real-world routing accuracy. The deployed v2 path is auditable and reproducible. It is not shown to be more accurate than the original."));
+  k.push(P("The main finding is bounded. On the evaluated synthetic cases, the production scoring formula limited the effect of weighting choices: with it, all four weighting methods, including equal weights, route the same 7 of 12 informative cases to the annotated best shelter. All five misses share one pattern, a farther shelter with more open slots outranking a nearer one, and open capacity entering the score twice is a consistent, identifiable contributor to that pattern. It is not shown to be the only cause: one miss (SYN-11) is fixed only by also changing the distance scale. Correcting the formula revealed differences between weighting methods: counting capacity once raises correct routing to 9 or 10 of 12 when weights are case-specific, and to 11 of 12 when combined with a 10 km distance scale, but no contrast is statistically significant (the best is 3 cases to 0, p = 0.25). A later check found that counting capacity once is unsafe on its own, because it can award a case to a shelter with no open slots; an open-slot eligibility rule prevents that. The cases are synthetic, were annotated by one person, and half of them (7 of the 12 informative ones) were written by the AI assistant, so the results are not an estimate of real-world routing accuracy. The v2 path improves auditability and reproducibility; it is not shown to be more accurate than the original."));
+  k.push(P("Since the full draft I implemented the corrected formula and the open-slot rule behind a configuration flag that is off by default, added regression and fault tests (172 tests in 9 suites), made the classifier fail safe toward the highest severity, and compared the revised formula with the production one after the fact. That comparison is post hoc and is reported as a lead, not as validation. No independent annotator has yet labelled the cases (Section 7.7)."));
 
-  // ---------------- Draft status and feedback request
-  k.push(H2('Draft status and feedback request', { pageBreakBefore: true, before: 0 }));
-  k.push(callout('Status of this draft', [
-    "**Complete:** all sections of the report are written from the project’s committed evidence, with " + R('count.fig') + " figures, " + R('count.tbl') + " tables, a full reference list, and four appendices (evidence index, case catalog, AHP judgments, the cumulative AI-use log). Every number traces to a committed result file (Appendix A).",
-    "**Honestly still open:** no real case has been evaluated; the supervisor review has not taken place; there is no second annotator; the formula fix the evidence points to is designed but not implemented; the deck and the recorded walkthrough for Hard Stop 6 are separate deliverables and are not part of this draft. Section 11 lists each item with its status. Nothing in this draft is placeholder text.",
-  ]));
-  k.push(gap(120));
-  k.push(callout('Where I most need feedback (two sections)', [
-    "**1. Section 7, Evaluation Method (and its limits in Section 10).** This is the section that currently weakens the report’s credibility most. Every routing result rests on 12 informative synthetic cases, one annotator, formula variants and a second case set written by the AI assistant, and AHP judgments proposed by the assistant and adopted by me. Is the claim boundary I state in Section 2.4 the right one, and which single addition (an independent annotator, a real de-identified case, or shelter-expert formula variants) would most raise confidence?",
-    "**2. Section 9, Discussion.** I frame the headline as “the scoring formula, not the weighting method, limited correctness, and v2 is auditable rather than more accurate.” Given that the weighting method matters once the formula stops double-counting capacity, should the final report keep that framing, or lead with the pre-registered method and treat the interaction as the finding?",
+  // ---------------- Response to the Full Draft feedback
+  k.push(H2('Response to the Full Draft feedback', { pageBreakBefore: true, before: 0 }));
+  k.push(P("Dr. Shaalan’s Full Draft feedback of November 17 set four priorities and two comments on Sections 7 and 9. " + R('t.resp') + " gives what I did about each, its status on November 22, and where it appears. Status is stated plainly: one priority is not done."));
+  k.push(tcap(ctx.tbl('t.resp') + '.', 'Instructor feedback on the Full Draft and what this revision does about it'));
+  k.push(table([2500, 3560, 1500, 1800], ['Feedback', 'What I did', 'Status', 'Where'], [
+    ['**P1.** An independent annotator, blind to labels and algorithm output, with Cohen’s kappa; a fresh case set; a repeated 4 × 4 with pre-registered results kept separate', 'Nothing yet beyond a written protocol. No second person has labelled any case, so no kappa exists and no fresh case set has been run.', '**Not done**', 'Sections 7.7, 10, 11'],
+    ['**P2.** Capacity correction as a separate testable function behind a flag; a zero-slot eligibility check; regression tests for SYN-01, 04, 05, 11, 12; classifier-failure and malformed-output tests including the highest-severity fallback', 'Implemented `SCORING_FORMULA` (`production` by default, `capacity-once`), an open-slot eligibility rule, a fail-safe classifier fallback and 48 new tests, two new handler tests and one changed handler test. A post-hoc before/after comparison with a parity check against the pre-registered cells was added. Not deployed.', 'Done in code; not deployed; comparison is post hoc', 'Sections 6.5, 8.6'],
+    ['**P3.** Separate verified behavior, observed results and proposed improvements; keep p = 0.25 central; v2 improves auditability and reproducibility but not demonstrated accuracy', 'Section 9 is restructured and opens with a three-way table of findings. The 3-to-0, p = 0.25 contrast is stated as the best pre-registered result. v2’s claim is limited to auditability and reproducibility.', 'Done', 'Sections 2.4, 9.1 to 9.7'],
+    ['**P4.** Remove machine-specific paths from the generator, pin `docx` and `sharp`, add one regeneration command and test it in a clean directory; personally review the whole report, bibliography and figures', 'Paths are now resolved relative to the repository; `docx` and `sharp` are pinned with a lockfile; `npm ci && npm run regenerate` was run in a clean copy of the repository and rebuilt the report. **My own read-through of the whole report, bibliography and figures is not yet recorded.**', 'Generator done; my review pending', 'Appendix A; Entry 31'],
+    ['**Sections 7 and 9.** Keep the claim boundary; soften “single cause” to “a consistent, identifiable contributor”; headline and four-part Section 9', 'The abstract, contributions list, claim box and Section 9 no longer say the misses share a single cause. Section 9 has four parts: primary finding, interaction finding, engineering contribution, limits and next steps.', 'Done', 'Abstract, 2.3, 2.4, 9'],
+  ], { size: 15, keep: false }));
+  k.push(gap(100));
+  k.push(callout('What is still open', [
+    "**The independent annotator (priority 1), which the instructor named as the top addition.** Everything routing-related in this report still rests on 12 informative synthetic cases labelled by one person, seven of them drafted by the AI assistant. The revised-formula numbers in Section 8.6 are post hoc on those same cases. They are leads, not validation.",
+    "**Not done and not claimed:** a real de-identified case, supervisor review, a live run of the revised formula on the deployed stack, validation of the injury-cue word list on real reports.",
   ], COL.amber, '9A6B12'));
-  k.push(note('Supervisor prompt from the assignment: which section currently weakens the report’s credibility the most? My answer is Section 7, for the reasons above.'));
-  k.push(H2('Contents', { before: 200 }));
+  k.push(gap(60));
+  k.push(H2('Contents', { pageBreakBefore: true, before: 0 }));
   k.push('__TOC__');
 
   // ---------------- 1. AI usage log
   k.push(H1('1. AI Usage Log and Academic Integrity', { pageBreakBefore: true, before: 0 }));
-  k.push(P("As in my earlier submissions, this section leads. Claude (Anthropic, Claude Sonnet 5.5) assembled this draft from my own earlier submissions and the repository, wrote the report generator, and drew the three new figures. The argument is the one my earlier submissions already made, and I am responsible for every claim in it; I have reviewed page 2, this section, Section 10.3 and the limitation box, and the other sections have not had a line-by-line read by me (see “Human verification” below). The complete cumulative log is Appendix D; Entry 28 is the entry for this document."));
+  k.push(P("As in my earlier submissions, this section leads. Claude (Anthropic, Claude Sonnet 5.5) assembled the full draft from my earlier submissions and the repository, wrote the report generator and drew the three new figures. For this revision it also edited the report text and generator, wrote the Hard Stop 6 code changes and tests (Entry 30), and rebuilt the report (Entry 31). The argument is the one my earlier submissions made, and I am responsible for every claim in it. **I have not yet read this revision line by line.** The instructor asked me to review the whole report, bibliography and figures personally (priority 4); that review is pending and the “Final student revisions” field of Entry 31 is left open until it happens. The complete cumulative log is Appendix D; Entries 28 to 31 are the ones for this report and the work behind it."));
   k.push(tcap('Entry 28.', 'Full draft of the final report'));
   k.push(table([2300, 7060], ['Field', 'Detail'], [
     ['Tool', 'Claude (Anthropic, Claude Sonnet 5.5)'],
@@ -55,6 +61,16 @@ module.exports = function content1(ctx) {
     ['Human verification', 'The generator asserts the headline numbers against `eval/results/ablation.json` and `docs/evidence/sprint-5/error-analysis.json` and stops if they differ. The test suite was re-run on 2026-11-15: 122 tests in 8 suites passed. The Wilson (1927) citation was checked against publisher metadata. Every figure was inspected after rendering and two layout defects were fixed. **Not verified this session:** the other 14 bibliography entries (verified in Weeks 3 and 4, Entries 7 and 10, not re-fetched) and the prose, which was checked against my earlier documents rather than re-derived.'],
     ['Final student revisions', 'On 2026-11-15 I reviewed page 2 (status and feedback request), Section 1 including this entry, Section 10.3 and the limitation box, and requested no changes. I confirmed the two sections named in the feedback request. I have not read the other sections line by line.'],
   ], { size: 16 }));
+  k.push(gap(100));
+  k.push(tcap('Entry 31.', 'Revised report and generator clean-up (this document)'));
+  k.push(table([2300, 7060], ['Field', 'Detail'], [
+    ['Tool', 'Claude (Anthropic, Claude Sonnet 5.5)'],
+    ['Date / phase', 'Week 12 (2026-11-22), 12 Hard Stop 6'],
+    ['Purpose', 'Incorporate the instructor’s Full Draft feedback: soften the cause claim, restructure Section 9, separate finding types, add the post-hoc revised-formula comparison and the SYN-04 eligibility finding, describe the code changes, and make the generator reproducible.'],
+    ['Output used', 'This document and its PDF; the generator under `docs/evidence/sprint-6/` with a pinned `package.json` and lockfile; AI log Entry 31.'],
+    ['Human verification', 'Executed by the assistant: a clean-copy build succeeded and the generator’s assertions against the committed result files passed; the regenerated text differed from the Full Draft only by log entries added since. **Not done:** my own read-through of the whole report, bibliography and figures.'],
+    ['Final student revisions', 'To be recorded when I have read the whole report, bibliography and figures.'],
+  ], { size: 16 }));
   k.push(gap(120));
   k.push(H3('What the AI did and what I decided across the project'));
   k.push(table([3300, 1900, 4160], ['Decision or step', 'Who', 'Basis'], [
@@ -64,6 +80,8 @@ module.exports = function content1(ctx) {
     ['Set 1 cases and annotations (8)', 'Student', 'Committed before any harness existed (`fdb6171`)'],
     ['Set 2 cases and annotations (8); formula variants F1 to F3', 'AI wrote; student read all eight and approved', 'Approval recorded with file hash (`docs/evidence/sprint-4/annotation-approval.txt`); no edits requested'],
     ['Code, tests, harness, this report', 'AI', 'Verified by execution and by the checks above, not by line-by-line reading'],
+    ['Revised formula, open-slot rule, classifier fail-safe and 48 tests (Entry 30)', 'AI wrote; student asked for the feedback to be incorporated', 'Verified by execution (172 tests pass, pre-registered hash unchanged, parity check); the student has not yet reviewed the diff'],
+    ['Independent annotation of the cases (instructor priority 1)', 'Nobody yet', 'Not done; needs a second person who is blind to the labels and to the algorithm output'],
     ['Student-led code review', 'Student (replies recorded verbatim)', 'Items 1 to 4 answered in detail; item 5 (ablation and five AHP pairs) answered “looks good to me” without pair-by-pair justification'],
   ], { size: 16 }));
   k.push(gap(100));
@@ -83,12 +101,13 @@ module.exports = function content1(ctx) {
   k.push(H2('2.3 Contributions'));
   k.push(bullet("A reproducible weighting design: three AHP vectors with consistency ratios below 0.04, blended per case by classifier probabilities, with schema validation, a safe fallback, and a configuration flag (Sections 5 and 6)."));
   k.push(bullet("A pre-registered 4 × 4 ablation that separates the formula from the weighting method, with every run reproducible from committed files and identical result hashes across clean-clone runs (Sections 7 and 8)."));
-  k.push(bullet("An error analysis showing that all five misses of the production formula share one cause, capacity counted twice, and which change fixes which miss (Section 8.3)."));
+  k.push(bullet("An error analysis showing that all five misses of the production formula share one pattern, a farther shelter with more open slots winning, that capacity counted twice is a consistent, identifiable contributor to it, and which change fixes which miss (Section 8.3)."));
+  k.push(bullet("A corrected scoring formula with an open-slot eligibility rule, implemented behind a flag that is off by default, a fail-safe classifier fallback, and regression and fault tests; a post-hoc comparison shows the eligibility rule is needed because correcting the score alone can award a case to a shelter with no open slots (Sections 6.5 and 8.6)."));
   k.push(bullet("An honest account of what the evidence cannot show: it is synthetic, single-annotator and partly AI-authored (Sections 9 and 10)."));
   k.push(H2('2.4 Scope and claim boundary'));
   k.push(callout('The claim this report makes, and does not make', [
-    "**It claims:** on 12 informative synthetic cases, the production scoring formula makes the weighting method irrelevant, the five misses share one traceable cause, and counting capacity once is the change that lets case-specific weights matter. The deployed v2 path behaves as designed on a demo pipeline.",
-    "**It does not claim:** that RescueNet routes real animals correctly, that v2 routes better than v1, that any difference reaches statistical significance, or that the AHP weights are expert-validated. Every routing result comes from 12 informative synthetic cases annotated by one person, with seven of the twelve drafted by the AI assistant and approved but not authored by me.",
+    "**It claims:** on the evaluated synthetic cases, the production scoring formula limited the effect of weighting choices; correcting it revealed differences between weighting methods; and capacity counted twice is a consistent, identifiable contributor to the five misses, not shown to be their only cause. The v2 path improves auditability and reproducibility. The deployed v2 path behaves as designed on a demo pipeline, and the corrected formula and fail-safe behave as tested offline.",
+    "**It does not claim:** that RescueNet routes real animals correctly, that v2 routes better than v1, that any difference reaches statistical significance (the best is 3 cases to 0, p = 0.25), that the revised formula is validated (its comparison is post hoc), or that the AHP weights are expert-validated. Every routing result comes from 12 informative synthetic cases annotated by one person, with seven of the twelve drafted by the AI assistant and approved but not authored by me.",
   ], COL.red, 'B83A32'));
   k.push(gap(110));
   k.push(P("Out of scope this term: recalibrating the normalization constants and freshness table, the geocoding Place Index, learned weights (learning-to-rank or reinforcement learning), and any real shelter pilot. These are disclosed limitations, not omissions."));
@@ -127,8 +146,8 @@ module.exports = function content1(ctx) {
 
   // ---------------- 4. Requirements and success criteria
   k.push(H1('4. Requirements and Success Criteria'));
-  k.push(P("The success criteria were fixed in the Hard Stop 1 proposal and revised once, in Hard Stop 2, when the design changed (Section 5.6). " + R('t.sc') + " gives each criterion, its target, and its status at this draft, with the evidence limit stated beside the status."));
-  k.push(tcap(ctx.tbl('t.sc') + '.', 'Success criteria and status at this draft'));
+  k.push(P("The success criteria were fixed in the Hard Stop 1 proposal and revised once, in Hard Stop 2, when the design changed (Section 5.6). " + R('t.sc') + " gives each criterion, its target, and its status at this revision, with the evidence limit stated beside the status."));
+  k.push(tcap(ctx.tbl('t.sc') + '.', 'Success criteria and status at this revision'));
   k.push(table([620, 3000, 1500, 4240], ['ID', 'Criterion (target)', 'Status', 'Evidence and its limit'], [
     ['SC1', 'Species check uses membership, with a regression test', 'Achieved', '9 tests including a mutation check; deployed 2026-10-18 with the arbitrator.'],
     ['SC2', 'AHP vector per archetype with CR < 0.10; no single judgment change flips 2 or more cases', 'Achieved; validity partial', 'CR 0.034, 0.023, 0.022; 60 one-step perturbations, largest flip count 1. Single judge; judgments AI-proposed; small case set.'],
@@ -138,7 +157,7 @@ module.exports = function content1(ctx) {
     ['NFR7', 'Scoring does not systematically favor a shelter characteristic', 'Cut', 'Deferred; the check was too small to detect bias (Section 10.3).'],
   ], { size: 16 }));
   k.push(gap(80));
-  k.push(P("Functional requirements that matter to the argument: score each bid with AHP-derived weights (FR1); make weights a convex combination of the archetype vectors (FR7); validate classifier output and fall back safely (FR8); and keep the decision logic auditable (NFR5) and reproducible, so that the same inputs give the same weights and scores (NFR6). FR1, FR7 and NFR5 are achieved offline and on the deployed pipeline behind the flag. NFR6 and FR8 are achieved offline only: NFR6 by identical result hashes across repeated runs, and FR8 because the live fallback was never exercised (no classifier call returned invalid output)."));
+  k.push(P("Functional requirements that matter to the argument: score each bid with AHP-derived weights (FR1); make weights a convex combination of the archetype vectors (FR7); validate classifier output and fall back safely (FR8); and keep the decision logic auditable (NFR5) and reproducible, so that the same inputs give the same weights and scores (NFR6). FR1, FR7 and NFR5 are achieved offline and on the deployed pipeline behind the flag. NFR6 and FR8 are achieved offline only: NFR6 by identical result hashes across repeated runs, and FR8 because the live fallback was never exercised (no classifier call returned invalid output). Since the full draft, FR8 also has a safer fallback in code (Section 6.5), unit-tested and not deployed."));
 
   // ---------------- 5. System design
   k.push(H1('5. System Design'));
@@ -185,8 +204,8 @@ module.exports = function content1(ctx) {
   k.push(...code(["w(case) = p_IC * w_INJURED_CRITICAL + p_UT * w_URGENT_TRANSIENT + p_SR * w_STABLE_ROUTINE"]));
   k.push(P("Each vector sums to 1, so w(case) sums to 1 automatically; a one-hot p returns exactly one archetype’s vector; and given p, the weights and every downstream score are fully deterministic. The only non-deterministic step in the path is the upstream classification that produces p, which is why the classifier’s run-to-run spread is measured separately (Section 7.4) instead of passing through as if it were part of the weighting method. Hard constraints (vet on site, species accepted) are unchanged, so a mandatory need is never overridden by a weighted score."));
   k.push(...figure(FIGSRC('HardStop2_DesignReview', '0707c46e865d4c1e34ab246480c0b7624cb3ecfd.png'), 6.3, capRuns(ctx.fig('f.weights') + '.', 'Dynamic weight derivation, fallback and degradation ladder. Dashed red marks what is new this term.')));
-  k.push(P("Classifier output is schema-validated and renormalized; if it is missing, malformed or the call fails, the case falls back to the STABLE_ROUTINE vector (an AHP vector, not a hand-coded constant). A `WEIGHTING_MODE` setting selects `llm` (the original behavior, the default), `archetype` (full blend) or `top` (highest-probability archetype only), and the arbitrator reads the same `softWeights` field in every mode, so rollback is a configuration change. The stored needs profile gains `archetypeProbabilities` and `weightsVersion`, so any assignment can be audited after the fact."));
-  k.push(P("**A decision from my code review that is not yet implemented.** Reviewing the fallback, I decided that an unusable classifier result should default to the highest severity (INJURED_CRITICAL), not STABLE_ROUTINE, because under-treating an injured animal is the worse error. That reverses the Hard Stop 2 fallback, changes tests and the deployed function, and is scheduled (B-14) after this submission, so the evidence in this report describes the original STABLE_ROUTINE fallback."));
+  k.push(P("Classifier output is schema-validated and renormalized; if it is missing, malformed or the call fails, the deployed code falls back to the STABLE_ROUTINE vector (an AHP vector, not a hand-coded constant); the revised code chooses the fallback vector from injury cues (Section 6.5). A `WEIGHTING_MODE` setting selects `llm` (the original behavior, the default), `archetype` (full blend) or `top` (highest-probability archetype only), and the arbitrator reads the same `softWeights` field in every mode, so rollback is a configuration change. The stored needs profile gains `archetypeProbabilities` and `weightsVersion`, so any assignment can be audited after the fact."));
+  k.push(P("**A decision from my code review, now implemented in code but not deployed.** Reviewing the fallback, I decided that an unusable classifier result should default to the highest severity (INJURED_CRITICAL) when the report shows signs of injury, not always STABLE_ROUTINE, because under-treating an injured animal is the worse error. That reverses the Hard Stop 2 fallback. It was implemented for Hard Stop 6 (Section 6.5) and is unit-tested, but it has not been deployed, so the evidence in Sections 8.4 and 8.5 describes the original STABLE_ROUTINE fallback."));
   k.push(H2('5.5 Alternatives and edge cases'));
   k.push(P("Six sub-decisions inside the chosen design each had a stated alternative: three archetypes rather than two or five, a soft blend rather than a hard assignment (kept as a ladder rung), the row-average rather than the eigenvector, an LLM classifier at temperature 0 rather than a rule-based one (a rule-based classifier is kept as a cheap comparison), deriving weights in `needs-profile` rather than at scoring time, and an AHP vector as the fallback profile. Edge cases considered: mixed cases (injured and loose in traffic, exercised by SYN-07), malformed or non-normalized classifier output (unit-tested with injected faults), Bedrock errors or throttling (SYN-08), a needs profile that arrives late, no bids or all bids failing hard constraints (existing escalation path, unchanged), and near-ties between shelters (the harness requires a documented tie-break). A confident but wrong classification cannot be eliminated, only measured and bounded by the hard constraints."));
   k.push(H2('5.6 Design changes since the proposal'));

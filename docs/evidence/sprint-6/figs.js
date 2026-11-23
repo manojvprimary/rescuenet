@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const REPO = '/Users/manoj/Downloads/rescuenet';
+const REPO = process.env.RESCUENET_REPO || path.resolve(__dirname, '..', '..', '..');   // repository root, found relative to this file
 const OUT = path.join(__dirname, 'fig');
 fs.mkdirSync(OUT, { recursive: true });
 

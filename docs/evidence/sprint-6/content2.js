@@ -4,7 +4,7 @@ const path = require('path');
 const assert = require('assert');
 const H = require('./helpers');
 const { P, H1, H2, H3, bullet, numbered, table, callout, code, gap, figure, capRuns, tcap, note, runs, Paragraph, TextRun, AlignmentType, COL, SANS, BODY } = H;
-const REPO = '/Users/manoj/Downloads/rescuenet';
+const REPO = process.env.RESCUENET_REPO || path.resolve(__dirname, '..', '..', '..');   // repository root, found relative to this file
 const FIG = f => path.join(__dirname, 'fig', f);
 const J = f => JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8'));
 
@@ -37,21 +37,21 @@ module.exports = function content2(ctx) {
   k.push(P("The system is a TypeScript AWS CDK backend (Node 20 on Lambda, strict type checking) with an Expo mobile client. The routing work lives in a small number of pure, AWS-free modules so that exactly the production arithmetic can be tested and replayed offline. " + R('t.modules') + " lists them with their tests."));
   k.push(tcap(ctx.tbl('t.modules') + '.', 'Modules built or changed for this project'));
   k.push(table([2750, 4310, 2300], ['Module', 'Role', 'Tests'], [
-    ['`lambda/shared/match.ts`', 'Production scoring extracted verbatim from the arbitrator (eligibility, `computeMatchScore`, ranking) so the harness scores cases with the exact production arithmetic.', '`match.test.ts`: oracle comparison with a verbatim copy of the original on 216 combinations of bid, species and weights (all identical)'],
+    ['`lambda/shared/match.ts`', 'Production scoring extracted verbatim from the arbitrator (eligibility, `computeMatchScore`, ranking) so the harness scores cases with the exact production arithmetic. Since the full draft it also holds the `SCORING_FORMULA` option (`production` default, `capacity-once`) and the open-slot eligibility rule.', '`match.test.ts`: oracle comparison with a verbatim copy of the original on 216 combinations of bid, species and weights (all identical); `formula.test.ts`: 48 tests (Section 6.5)'],
     ['`lambda/shared/scoring.ts`', 'Species extraction and the membership-based species score (SC1).', '`scoring.test.ts`: 9, including a mutation check'],
     ['`lambda/shared/ahp.ts`, `ahp-weights.json`', 'AHP arithmetic: pairwise matrix, weights, λmax, CI, CR; the three adopted vectors with a version string.', '`ahp.test.ts`: 18'],
     ['`lambda/shared/weights.ts`', 'Pure blend of archetype vectors; vector validation; STABLE_ROUTINE fallback; `weightsVersion`.', '`weights.test.ts`: 27, including property tests (sums to 1, bounds, one-hot)'],
     ['`lambda/shared/needs-classifier.ts`', 'Classifier prompt, strict response parser, `WEIGHTING_MODE` parsing, and the original v1 prompt.', '`needs-profile.test.ts`: 26, including golden files that pin the v1 prompt byte for byte, and handler tests with Bedrock mocked'],
     ['`lambda/needs-profile`, `lambda/arbitrator`', 'Handler wiring behind the flag; arbitrator now calls the pure scoring module.', 'Covered through the modules above'],
     ['`eval/harness.ts`, `ablation.ts`, `sensitivity.ts`, `ahp-store.ts`', 'Replay harness with a documented tie rule; the formula × weighting grid; one-step sensitivity; storage of the judgments.', '`harness.test.ts`, `ablation.test.ts`, `sensitivity.test.ts`'],
-    ['`scripts/`', 'Runners for the evaluation, ablation, sensitivity, comparison, error analysis, the billed classifier run, and the clean-clone evidence capture.', 'Outputs are the committed result files'],
+    ['`scripts/`', 'Runners for the evaluation, ablation, sensitivity, comparison, error analysis, the post-hoc before/after formula comparison (`compare-formulas.ts`), the billed classifier run, and the clean-clone evidence capture.', 'Outputs are the committed result files'],
   ], { size: 16, keep: false }));
   k.push(gap(80));
-  k.push(P("The full suite is 122 tests in 8 suites. It was re-run for this draft on 2026-11-15 and passed. Two checks make a green result meaningful rather than assumed: the scoring oracle test described above, and the golden files that pin the v1 prompt to the pre-change handler. Most of the pipeline outside these modules has no automated tests (KI-04); the evidence for those components is the deployed measurement in Section 8.5."));
+  k.push(P("The full suite is now 172 tests in 9 suites (122 in 8 at the full draft); the 50 new tests and one changed test are described in Section 6.5. The previous count was re-run on 2026-11-15, and the current count is re-run for this revision (Appendix A). Two checks make a green result meaningful rather than assumed: the scoring oracle test described above, and the golden files that pin the v1 prompt to the pre-change handler. Most of the pipeline outside these modules has no automated tests (KI-04); the evidence for those components is the deployed measurement in Section 8.5."));
   k.push(H2('6.2 Toolchain and reproducibility'));
   k.push(P("Lambda runs Node 20 while the development machine defaults to Node 25.9, so a result could pass locally and differ in production. Every evidence capture therefore clones the committed repository into a temporary directory and runs the checks under Node 20.20.2, writing exit codes from the script rather than typing them. The check covers install from the lockfile, type-check, the test suite, a smoke test, the AHP consistency check, three repeated runs of each evaluation with identical result hashes, and a comparison of the annotation hash with the first commit that added it. Two warnings are recorded rather than hidden: `npm audit` reports 37 advisories, all test-time except one in a bundled CDK dependency (KI-15), and `cdk synth` was not verified on a machine without my AWS configuration (KI-06)."));
   k.push(H2('6.3 Deployment behind a flag'));
-  k.push(P("The v2 path was deployed to the existing AWS account on 2026-10-18 behind `WEIGHTING_MODE`, with the default left at `llm` so production behavior is unchanged. The arbitrator’s scoring call goes through the pure module, whose behavior is pinned to the original. Section 8.5 reports what was measured on the deployed pipeline. The v2 mode has not been promoted to the default, and I do not recommend promoting it until the formula problem in Section 8.3 is addressed."));
+  k.push(P("The v2 path was deployed to the existing AWS account on 2026-10-18 behind `WEIGHTING_MODE`, with the default left at `llm` so production behavior is unchanged. The arbitrator’s scoring call goes through the pure module, whose behavior is pinned to the original. Section 8.5 reports what was measured on the deployed pipeline. The v2 mode has not been promoted to the default, and I do not recommend promoting it until the formula problem in Section 8.3 is addressed. The corrected formula (Section 6.5) exists behind a second flag, `SCORING_FORMULA`, whose default is `production`; it is not deployed."));
   k.push(H2('6.4 Engineering problems and how they were handled'));
   k.push(table([3500, 5860], ['Problem', 'How it was found and handled'], [
     ['A fixture (SYN-04) contains a zero-slot bid that the tier-1 agent never sends in production (KI-21)', 'Found from the ablation output, where the empty shelter won under capacity-once formulas. Confirmed in the tier-1 agent code. The fixture was left unchanged because it was pre-registered, and a labelled post-hoc variant without such bids was added (Section 8.2).'],
@@ -60,6 +60,14 @@ module.exports = function content2(ctx) {
     ['A raw-score metric was added after the first results showed two cases won only through the near-tie rule', 'Added as a second metric and labelled post hoc wherever it appears; the pre-registered rule and annotations were not changed.'],
     ['The AI assistant ran 32 live model calls before telling me the count and cost', 'Reported afterwards (about $0.20); disclosed in the Hard Stop 4 log. Count and cost are now agreed before any live run.'],
   ], { size: 16, keep: false }));
+
+  k.push(H2('6.5 Changes for Hard Stop 6: corrected formula, eligibility rule and fail-safe'));
+  k.push(P("The instructor’s feedback asked for the capacity correction as a separate, testable function behind a flag, a zero-slot eligibility check, regression tests for the five misses, and tests of classifier failure. All four exist in the repository on branch `sprint-7/hard-stop-6`. None is deployed, and the default behavior is unchanged."));
+  k.push(bullet("**Scoring option.** `SCORING_FORMULA` is `production` (default) or `capacity-once`; only the exact string `capacity-once` turns it on. Under `capacity-once`, open slots feed only the long-term-care term and no longer feed pickup urgency, which then uses the intake window alone. This is the pre-registered F1, now in production code."));
+  k.push(bullet("**Eligibility rule.** Under `capacity-once`, a bid with no open slot is rejected before ranking. This is the minimum-capacity rule that Section 8.3 said was needed. The production tier-1 agent normally does not submit such bids (KI-21), but the arbitrator did not exclude them itself."));
+  k.push(bullet("**Classifier fail-safe.** If the classifier call fails or returns malformed output, the fallback vector is chosen from the report: INJURED_CRITICAL when the photo analysis lists injury indicators or the free text contains an injury cue, otherwise STABLE_ROUTINE. A negation guard stops phrases such as “no visible injuries” from counting as cues. Hard constraints add a vet requirement on a text cue. The cue word list is a heuristic and has not been validated on real reports."));
+  k.push(bullet("**Tests.** `test/formula.test.ts` adds 48 tests: flag parsing; equality of the default with the 216-combination oracle; equality of `capacity-once` with F1 on a 33-comparison grid; eligibility, including a check over 16 fixtures and 4 weighting methods that no zero-slot bid is ranked; a five-case regression for SYN-01, 04, 05, 11 and 12; 12 malformed-classifier-output cases; and injury-cue and negation cases. Two handler tests were added and one changed on purpose, because the old test expected the routine fallback for an injured report. The suite is 172 tests in 9 suites."));
+  k.push(P("**What this does and does not show.** The tests show the code does what the specification says. They do not show that the corrected formula routes real animals better: its effect on the evaluation cases is the post-hoc comparison in Section 8.6. The flag has not been exercised on the deployed stack."));
 
   // ---------------- 7. Evaluation method
   k.push(H1('7. Evaluation Method'));
@@ -93,16 +101,27 @@ module.exports = function content2(ctx) {
     ['`59bb42d`', 'Oct 25, 01:31 PM', 'First commit of ablation results'],
   ], { size: 16 }));
   k.push(gap(80));
-  k.push(P("**Changes after results were seen, all disclosed where they appear:** the raw-score metric (added after the first set-1 run); the post-hoc variant without zero-slot bids (after the pre-registered ablation); and two bug fixes (the harness tie-rule function and the evidence script path). No fixture, annotation or AHP judgment was edited after any result was computed. The p-values are uncorrected."));
+  k.push(P("**Changes after results were seen, all disclosed where they appear:** the raw-score metric (added after the first set-1 run); the post-hoc variant without zero-slot bids (after the pre-registered ablation); the post-hoc before/after comparison of the revised formula (Section 8.6, run after the pre-registered result on the same cases); and two bug fixes (the harness tie-rule function and the evidence script path). No fixture, annotation or AHP judgment was edited after any result was computed. The p-values are uncorrected."));
   k.push(H2('7.6 Reproducibility'));
   k.push(...code([
-    "git clone https://github.com/manojvprimary/rescuenet.git && cd rescuenet && git checkout v0.6.0-full-draft",
-    "nvm use && npm ci && npm test            # 122 tests, 8 suites",
+    "git clone https://github.com/manojvprimary/rescuenet.git && cd rescuenet && git checkout sprint-7/hard-stop-6",
+    "nvm use && npm ci && npm test            # 172 tests, 9 suites (122 and 8 at the full-draft tag)",
     "npx ts-node scripts/run-ablation.ts      # pre-registered run; prints the tables",
     "npx ts-node scripts/run-ablation.ts --production-bids   # labelled post-hoc variant",
     "npx ts-node scripts/error-analysis.ts    # error analysis (Section 8.3)",
+    "npx ts-node scripts/compare-formulas.ts # post-hoc before/after comparison (Section 8.6)",
+    "cd docs/evidence/sprint-6 && npm ci && npm run regenerate   # rebuilds this report",
   ]));
   k.push(P("The ablation’s result hashes were identical across three clean-clone runs under Node 20. The repository is private, so the attached archive is the audit copy (Appendix A). A reader cannot reproduce two things: the live model calls (their recorded output is committed and replayed) and the annotations (which are judgments)."));
+
+  k.push(H2('7.7 Independent annotation: the planned protocol (not done)'));
+  k.push(P("The instructor named an independent annotator as the most valuable addition. It has not been done: no second person has labelled any case. This subsection records the protocol so that it can be run and so that its results stay separate from everything above."));
+  k.push(bullet("**Annotator.** One person who did not write or annotate any case, ideally with shelter intake experience, who has not seen any labels, any algorithm output or this report’s results."));
+  k.push(bullet("**Material.** For each case, the report text, photo description and each shelter’s bid (distance, open slots, vet, accepted species, data freshness), with shelter order randomized and no scores shown. The annotator picks the best shelter, or marks a near-tie, with a one-line reason."));
+  k.push(bullet("**Agreement.** Cohen’s kappa between the annotator and the existing labels, per set and overall, with the disagreements listed case by case. With 16 cases the interval will be wide, and the report will say so."));
+  k.push(bullet("**Fresh cases.** A new set of cases written by someone other than the assistant, labelled by the independent annotator before any algorithm is run on them."));
+  k.push(bullet("**Pre-registration.** The repeated 4 × 4 grid, with the revised formula as a fifth formula, is committed before it is run, and its results are reported in their own table, separate from the pre-registered results above and from the post-hoc comparison in Section 8.6."));
+  k.push(P("Until this is done, every routing result in this report is conditional on one annotator’s labels."));
 
   // ---------------- 8. Results
   k.push(H1('8. Results'));
@@ -142,11 +161,12 @@ module.exports = function content2(ctx) {
   k.push(P("Both sets move in the same direction. Set 1 predates every formula variant, so its gain (2 of 5 to 4 of 5 under F1 with case-specific weights) is the less circular evidence. Set 2 was written around the same capacity and distance trade-offs the variants address, so its gain should be discounted."));
   k.push(P("**Post-hoc variant (labelled post hoc).** The zero-slot bid in SYN-04 cannot occur in production. A variant without zero-slot bids, run after the pre-registered result, leaves F0 at 7 of 12 under every weighting method; F1 gives 10, 11 and 11 of 12 (v1, blend, top) and F3 gives 11, 12 and 12. A perfect score is a lead, not validation, because the variants and most of the cases share an author."));
   k.push(H2('8.3 Error analysis: capacity outranks proximity'));
+  k.push(note('Reading this section: capacity counted twice is a consistent, identifiable contributor to the five misses. It is not shown to be their single cause, because SYN-11 is fixed only by also changing the distance scale and SYN-04 only by adding an eligibility rule.'));
   k.push(P("Of the 12 informative cases, the production formula misses 5 under every weighting method: SYN-01, SYN-04, SYN-05, SYN-11 and SYN-12. The weights cannot be the cause, because four different weighting methods give the same winners. For each miss I compared the annotated best shelter with the shelter that won (" + R('t.miss') + ") and traced the difference to the formula (" + R('f.fail') + "). The numbers below come from `docs/evidence/sprint-5/error-analysis.json`."));
   const missRows = err.map(e => {
     const b = e.bestBid, w = e.winnerBid;
     const slots = n => `${n} slot${n === 1 ? '' : 's'}`;
-    const fx = e.fixedBy.length ? e.fixedBy.join(', ') : 'none (fixture artifact)';
+    const fx = e.fixedBy.length ? e.fixedBy.join(', ') : 'none of F1 to F3; only the open-slot rule (Section 8.6)';
     return [e.id, `${e.best}: ${b.km} km, ${slots(b.slots)}, ${b.vet ? 'vet' : 'no vet'}`, `${e.f0Winner}: ${w.km} km, ${slots(w.slots)}, ${w.vet ? 'vet' : 'no vet'}`, e.gap.F0.toFixed(3), e.gap.F3.toFixed(3), fx];
   });
   k.push(tcap(ctx.tbl('t.miss') + '.', 'The five production-formula misses (v2 blend weights; gap = annotated best minus strongest rival, negative means the annotated best loses)'));
@@ -154,8 +174,8 @@ module.exports = function content2(ctx) {
   k.push(gap(80));
   k.push(bullet("In 5 of 5 misses the winner is farther away and has more open slots than the annotated best. No miss goes the other way."));
   k.push(bullet("Three misses are near-ties (SYN-01, SYN-04 and SYN-05, gap under 0.025) and two are clear misses (SYN-11 and SYN-12, gap about 0.15 to 0.17). The clear misses are the ones where the nearer shelter has one or two slots, which the formula treats as poor capacity even though one slot is enough for one animal."));
-  k.push(bullet("Counting capacity once (F1) flips SYN-01, SYN-05 and SYN-12; adding the 10 km scale (F3) also flips SYN-11. SYN-04 is not fixed by any variant, because its nearest shelter has zero open slots and the production tier-1 agent never submits such a bid (KI-21)."));
-  k.push(bullet("F1 alone is not safe: in SYN-04 and SYN-11 it leaves the annotated best behind, and without a minimum-capacity eligibility rule an empty shelter can win (KI-22)."));
+  k.push(bullet("Counting capacity once (F1) flips SYN-01, SYN-05 and SYN-12; adding the 10 km scale (F3) also flips SYN-11. SYN-04 is not fixed by any of F1 to F3 in the pre-registered grid. Its nearest shelter has zero open slots, and the production tier-1 agent never submits such a bid (KI-21). The later comparison in Section 8.6 shows it is fixed once an open-slot eligibility rule is added, so the zero-slot bid is not only a fixture artifact: the production arbitrator would not exclude it by itself."));
+  k.push(bullet("Counting capacity once is not safe on its own: in SYN-04 and SYN-11 it leaves the annotated best behind, and without an eligibility rule it can award the case to a shelter with no open slots (KI-22). Section 8.6 measures that."));
   k.push(...figure(path.join(REPO, 'docs/evidence/sprint-5/fig2-gaps.png'), 6.0, capRuns(ctx.fig('f.gaps') + '.', 'Score gap between the annotated best shelter and its strongest rival, per miss, under v2 blend weights. Above zero the annotated best wins. SYN-04 is never fixed because its nearest shelter has zero slots (KI-21).')));
   k.push(P("**What I checked and did not.** Checked: that the pattern holds under all four weighting methods and not only the blend; that the five misses match the pre-registered run exactly; and that the post-hoc variant leaves F0 at 7 of 12. Not checked: whether the three near-tie misses are errors of the formula or of the annotation, which needs a second annotator; and whether the fix generalizes to cases written by someone else."));
   k.push(H2('8.4 Classifier, v1 versus v2, and sensitivity'));
@@ -172,27 +192,66 @@ module.exports = function content2(ctx) {
   k.push(gap(60));
   k.push(P("Two limits apply to every figure here. The seeded shelter roster has one dominant shelter (most slots, vet on site, widest radius) that won all 13 measured cases in both modes, so live runs cannot discriminate between weighting methods (KI-17). And the measurement ran in the only deployed account, on cold functions, not an isolated environment, so latency is indicative and not a production benchmark (KI-18)."));
 
+  k.push(H2('8.6 The revised formula in code: a post-hoc before/after comparison'));
+  const cmp = J('docs/evidence/sprint-7/formula-comparison.json');
+  const T = cmp.tally;
+  ['equal', 'v1', 'blend', 'top'].forEach(m => {
+    assert.strictEqual(T[m].before, cor['F0|' + m], 'comparison parity with the pre-registered F0 cell, ' + m);
+    assert.strictEqual(T[m].scoringOnly, cor['F1|' + m], 'comparison parity with the pre-registered F1 cell, ' + m);
+  });
+  assert.deepStrictEqual(['equal', 'v1', 'blend', 'top'].map(m => T[m].after), [7, 10, 11, 11]);
+  assert.deepStrictEqual(['equal', 'v1', 'blend', 'top'].map(m => T[m].zeroSlotAwardsScoringOnly), [0, 1, 1, 1]);
+  assert.ok(['equal', 'v1', 'blend', 'top'].every(m => T[m].zeroSlotAwardsBefore === 0 && T[m].zeroSlotAwardsAfter === 0));
+  k.push(P("**This comparison is post hoc.** It was run after the pre-registered results were known, on the same 12 informative cases, with the same single annotator. It uses the production code paths (`lambda/shared/match.ts`) and the same recorded inputs as the ablation, and it checks itself: its production and scoring-only columns must equal the pre-registered F0 and F1 cells, and the script stops if they do not (they matched). It does not replace the pre-registered results and it is not independent validation. Its result hash is `" + cmp.resultHash.slice(0, 16) + "…`."));
+  k.push(tcap(ctx.tbl('t.cmp') + '.', 'Production formula, revised scoring only, and the full revised formula (post hoc, 12 informative cases)'));
+  const cmpRow = (m, label) => [label, `${T[m].before}/12`, `${T[m].scoringOnly}/12`, `${T[m].after}/12`, `${T[m].zeroSlotAwardsBefore} / ${T[m].zeroSlotAwardsScoringOnly} / ${T[m].zeroSlotAwardsAfter}`];
+  k.push(table([2400, 1500, 1700, 1900, 1860], ['Weighting', 'Production', 'Scoring only (F1)', 'Revised formula (scoring + open-slot rule)', 'Zero-slot awards (each column)'], [
+    cmpRow('equal', 'equal weights'), cmpRow('v1', 'v1 (LLM weights)'), cmpRow('blend', 'v2 blend'), cmpRow('top', 'v2 top'),
+  ], { size: 16, align: [AlignmentType.LEFT, AlignmentType.CENTER, AlignmentType.CENTER, AlignmentType.CENTER, AlignmentType.CENTER] }));
+  k.push(gap(80));
+  k.push(bullet("**Counting capacity once is not enough on its own.** Under v1, blend and top weights, the scoring change alone moves SYN-04 from a farther shelter to the shelter with no open slots, which is the regression the instructor asked me to rule out. The open-slot rule removes that award; with it, no case under any of the four weighting methods goes to a shelter with no capacity."));
+  k.push(bullet("**The rule adds correct cases.** SYN-04 is routed to the annotated best under v1, blend and top once the rule is applied, which takes the counts from 9, 10 and 10 to 10, 11 and 11 of 12. Equal weights stay at 7 of 12."));
+  k.push(bullet("**What is still missed.** SYN-11 is missed under every method (it flips only under the 10 km distance scale, F3), and under v1 SYN-12 is also missed. So the corrected formula does not fix every miss, which is why capacity counted twice is described as a consistent, identifiable contributor and not as the single cause."));
+  k.push(bullet("**Strength.** The gain from 7 to 11 of 12 is directional, on cases written around these trade-offs and labelled by one person. The eligibility rule was added after the pre-registered results were known. I treat 11 of 12 as a lead to test on a fresh, independently labelled set (Section 7.7), not as an accuracy figure."));
+
   // ---------------- 9. Discussion
   k.push(H1('9. Discussion'));
-  k.push(H2('9.1 What the evidence supports'));
-  k.push(numbered("**On these cases, the scoring formula, not the weighting method, limited correctness.** Under the production formula, equal weights do exactly as well as the AHP blend or the model’s own weights (7 of 12). This is supported on 12 synthetic cases and is directional.", 'num2'));
-  k.push(numbered("**The five misses have one cause.** In every miss a farther shelter with more open slots wins because capacity enters the score twice. This is a defect in the prototype formula, not a design choice, and it is traceable to a single computation.", 'num2'));
-  k.push(numbered("**Counting capacity once is what lets case-specific weights matter.** Under F1 the case-specific methods gain 2 or 3 cases while equal weights gain none, and F1 was never worse than F0. This is the interaction the data shows, and it is the least-established claim of the four because of the case-set provenance.", 'num2'));
-  k.push(numbered("**v2 is auditable and reproducible, not more accurate.** Every weight traces to a documented judgment and the offline results reproduce byte for byte, but v2 ties v1 on routing.", 'num2'));
-  k.push(H2('9.2 Answers to the research questions'));
+  k.push(P("**Headline.** On the evaluated synthetic cases, the production formula limited the effect of weighting choices; correcting it revealed differences between weighting methods; and v2’s benefit is auditability and reproducibility, not demonstrated accuracy. The best pre-registered contrast is 3 cases to 0 (p = 0.25), so nothing below is statistically established."));
+  k.push(H2('9.1 Findings by type'));
+  k.push(P("The instructor asked that three kinds of statement be kept apart. " + R('t.types') + " does that: what I verified about behavior, what I observed in results, and what I propose but have not shown."));
+  k.push(tcap(ctx.tbl('t.types') + '.', 'Findings sorted into verified behavior, observed results and proposed improvements'));
+  k.push(table([1900, 4660, 2800], ['Type', 'Statement', 'Basis and strength'], [
+    ['Verified behavior', 'The production scoring function counts open slots in two terms, and the pure scoring module reproduces the arbitrator’s arithmetic exactly.', 'Code audit and an oracle test over 216 combinations; strong'],
+    ['Verified behavior', 'The v2 weights are a convex combination of three AHP vectors, are deterministic given the classifier probabilities, and reproduce byte for byte (identical result hashes across repeated clean-clone runs).', 'Tests and hashes; strong for the offline code'],
+    ['Verified behavior', 'The revised formula and open-slot rule behave as specified, never rank a zero-slot bid, and the fail-safe returns the highest-severity vector for injury cues. The flag defaults to the production behavior.', '172 tests in 9 suites; strong for the code, not deployed'],
+    ['Observed result', 'With the production formula, all four weighting methods, including equal weights, route the same 7 of 12 informative cases correctly.', 'Pre-registered grid; 12 synthetic cases, one annotator; directional'],
+    ['Observed result', 'Counting capacity once gains 2 or 3 cases under case-specific weights and none under equal weights; the best contrast is 3 to 0, p = 0.25.', 'Pre-registered; not significant; the least-established of the observed results'],
+    ['Observed result', 'Counting capacity once alone can award a case to a shelter with no open slots; with an eligibility rule the post-hoc count is 10, 11 and 11 of 12 under v1, blend and top.', 'Post hoc, same cases; a lead, not validation'],
+    ['Proposed improvement', 'Adopt counting capacity once plus the open-slot rule as the production formula; test the 10 km distance scale; promote v2 weights afterwards.', 'Not shown: needs the independent annotation and fresh cases in Section 7.7'],
+    ['Proposed improvement', 'Learned weights, calibrated normalization constants, real-case pilot.', 'Out of scope; no outcome data yet'],
+  ], { size: 15, keep: false }));
+  k.push(gap(80));
+  k.push(H2('9.2 Primary finding'));
+  k.push(P("Under the production formula the weighting method made no difference on these cases: equal weights, the model’s own weights and both AHP variants all route 7 of 12 correctly. The five misses share one pattern, a farther shelter with more open slots winning, and capacity counted twice is a consistent, identifiable contributor to it. I no longer describe it as the single cause. SYN-11 is fixed only when the distance scale also changes, and SYN-04 only when an eligibility rule is added, so other terms and rules also contribute. This is a defect in the prototype formula, not a design choice, and it is supported on 12 synthetic cases directionally."));
+  k.push(H2('9.3 Interaction finding'));
+  k.push(P("Once the formula stops double-counting capacity, the weighting method starts to matter. Under F1 the case-specific methods gain 2 or 3 cases while equal weights gain none, and F1 was never worse than F0 in the pre-registered grid. This is the least-established of my findings, because of how the case sets were written, and the contrast is 3 to 0 (p = 0.25), which is not significant. It is a hypothesis for the next evaluation, not a result."));
+  k.push(H2('9.4 Engineering contribution'));
+  k.push(P("The v2 path improves auditability and reproducibility. Every weight traces to a documented judgment, the offline results reproduce byte for byte, the new path runs behind a flag with a measured rollback of 7.3 s, and the pre-registration and recorded outputs make the evaluation inspectable. Since the full draft the corrected formula, the eligibility rule and the safer fallback are also in code, behind a flag, with regression and fault tests. v2 ties v1 on routing, so I claim no accuracy gain for it."));
+  k.push(H2('9.5 Answers to the research questions'));
   k.push(table([1300, 8060], ['Question', 'Answer, with its limit'], [
-    ['RQ1', 'The formula limited correctness more than the weighting method did (H1 supported by the pre-registered rule: 20.8% against 11.1% winner-change rates). The factors interact: weights matter only once the formula stops double-counting capacity. No contrast is significant.'],
-    ['RQ2', 'v2 matches v1 and does not beat it (a tie by raw score in set 1, and 7 of 12 each under the production formula across both sets). The honest gain is auditability and reproducibility.'],
+    ['RQ1', 'On these cases the formula limited correctness more than the weighting method did (20.8% against 11.1% winner-change rates, the pre-registered rule for H1). The two interact: weights matter only once the formula stops double-counting capacity. No contrast is significant.'],
+    ['RQ2', 'v2 matches v1 and does not beat it (a tie by raw score in set 1, and 7 of 12 each under the production formula across both sets). The gain is auditability and reproducibility.'],
     ['RQ3', 'Yes on a small sample: 13 of 13 assigned, no errors, latency within the 30 s baseline, rollback in 7.3 s. One environment, cold functions, one dominant shelter, v2 not promoted.'],
   ], { size: 16 }));
-  k.push(H2('9.3 Interpretation'));
-  k.push(P("The finding runs against the framing of my Hard Stop 1 proposal, which centered on replacing hand-picked weights. A weighted-sum model with AHP weights assumes that its criteria are distinct. Here two of the five weighted terms share one input, so the model credits open capacity twice, and no choice of weights can undo that, because every weight vector still multiplies the same redundant term. This is a general property of weighted-sum scoring, not a finding from the literature I reviewed, and I state it as my interpretation. It is consistent with, and does not contradict, the auction-plus-AHP pairing in Zhou et al. (2026): the pairing can work, but only once the scoring terms it weights are not redundant."));
-  k.push(P("The practical consequence reorders the work. The formula, with a minimum-capacity eligibility rule, moves to the front of the queue. Classifier calibration, further AHP work and promoting `WEIGHTING_MODE` move behind it, because their effect cannot be seen while the formula masks it. The F2 and F3 distance scale of 10 km is itself an uncalibrated hypothesis, so I treat F1 plus the eligibility rule as the candidate fix and F2 and F3 as leads. The post-hoc 12 of 12 result stays a lead."));
-  k.push(H2('9.4 What would change my conclusions'));
-  k.push(bullet("An independent annotator who disagrees with several set-2 annotations, or with the three near-tie annotations, would shrink or remove the gain under F1 to F3."));
-  k.push(bullet("Shelter-expert formula variants that perform differently from mine would show how much the result depends on my hypotheses."));
-  k.push(bullet("A real de-identified case set, even a small one, would show whether capacity really outranks proximity in practice or only in cases written to probe it."));
-  k.push(bullet("A re-run of the same pre-registered grid on a fresh case set after the formula is corrected, with the analysis fixed in advance, would turn the post-hoc lead into a confirmatory test."));
+  k.push(H2('9.6 Interpretation'));
+  k.push(P("The finding runs against the framing of my Hard Stop 1 proposal, which centered on replacing hand-picked weights. A weighted-sum model with AHP weights assumes that its criteria are distinct. Here two of the five weighted terms share one input, so the model credits open capacity twice, and no choice of weights can undo that, because every weight vector still multiplies the same redundant term. This is a general property of weighted-sum scoring, not a finding from the literature I reviewed, and I state it as my interpretation. It is consistent with, and does not contradict, the auction-plus-AHP pairing in Zhou et al. (2026): the pairing can work once the scoring terms it weights are not redundant."));
+  k.push(P("The practical consequence reorders the work. The formula and its eligibility rule move to the front; classifier calibration, further AHP work and promoting `WEIGHTING_MODE` move behind it, because their effect cannot be seen while the formula masks it. The 10 km scale in F2 and F3 is itself an uncalibrated hypothesis, so I treat counting capacity once plus the eligibility rule as the candidate fix and the distance scale as a lead."));
+  k.push(H2('9.7 Limits and next steps'));
+  k.push(P("The limits are in Section 10. The next steps, in order of how much they would raise confidence, and what would change my conclusions:"));
+  k.push(bullet("**An independent, blind annotator** (Section 7.7). One who disagrees with several set-2 annotations, or with the three near-tie annotations, would shrink or remove the gains under F1 to F3. This is the most valuable addition and it is not done."));
+  k.push(bullet("**A fresh case set** not written by the assistant, with the revised formula as a fifth formula and the repeated 4 × 4 pre-registered before it is run, reported apart from the results above."));
+  k.push(bullet("**Shelter-expert formula variants** that perform differently from mine would show how much the result depends on my hypotheses."));
+  k.push(bullet("**A real de-identified case set,** even a small one, to show whether capacity outranks proximity in practice or only in cases written to probe it."));
 
   // ---------------- 10. Limitations
   k.push(H1('10. Limitations, Threats to Validity and Broader Impact'));
@@ -201,7 +260,8 @@ module.exports = function content2(ctx) {
   k.push(table([1500, 4260, 3600], ['Area', 'Limitation', 'Consequence for claims'], [
     ['Data', 'The evaluation has 16 synthetic cases (12 informative) and no real case (KI-16). One annotator wrote set 1; set 2 was drafted by the AI and approved by me (KI-20).', 'Every number is a count on a small set. Nothing supports an estimate of real-world accuracy.'],
     ['Sample bias', 'Both sets were designed around capacity, distance and vet trade-offs, the same trade-offs the formula variants address. The seeded roster has one dominant shelter that won all 13 measured cases (KI-17).', 'The ablation measures the variants on cases that probe them; live runs cannot tell weighting modes apart.'],
-    ['Implementation shortcuts', 'Capacity is counted twice (KI-11) and is a score term, not an eligibility rule (KI-22). Ties resolve alphabetically (KI-12). Injury detection in the rule-based paths ignores the free-text report (KI-23). Classifier probabilities are near one-hot (KI-13).', 'Results describe the current prototype formula, not the design. The double count is a known defect, not a design choice.'],
+    ['Implementation shortcuts', 'Capacity is counted twice in the deployed formula (KI-11) and is a score term, not an eligibility rule (KI-22); the corrected formula and rule exist behind a flag that is off by default. Ties resolve alphabetically (KI-12). The rule-based paths in the deployed code ignore free-text injury cues (KI-23); the revised classifier fail-safe reads them with an unvalidated word list. Classifier probabilities are near one-hot (KI-13).', 'Results describe the current prototype formula, not the design. The double count is a known defect, not a design choice. Revised-formula results are post hoc.'],
+    ['Independent annotation', 'No second person has labelled any case; no kappa exists. Seven of the twelve informative cases were drafted by the AI assistant.', 'Every routing result is conditional on one annotator’s labels (Section 7.7).'],
     ['Runtime and integration', 'Median 24 s to a scored assignment, in a demo account on cold functions (KI-18). Slack-based shelters carry a freshness penalty of about 30%. Single model and region.', 'Latency is indicative. Whether the freshness penalty is fair is untested.'],
     ['Model variability', 'v1 weights come from one live call per case at default temperature, frozen for repeatability; classifier probabilities are the first valid response of repeated temperature-0 calls.', 'Another day’s output could differ. Offline results are repeatable but not independent of that one sample.'],
     ['Human review', 'The AHP judgments were AI-proposed and adopted. My code review answered items 1 to 4 in detail but approved the ablation hypotheses and five AHP pairs without pair-by-pair justification.', 'The weights are a documented starting point, not an independent expert elicitation.'],
@@ -212,32 +272,33 @@ module.exports = function content2(ctx) {
   k.push(bullet("**External.** No real cases and no shelter-expert review. The synthetic roster is not representative of shelter diversity or scale. Nothing here supports generalization beyond the prototype."));
   k.push(bullet("**Statistical.** Twelve cases give wide intervals (for example 0.32 to 0.81 for 7 of 12), and no contrast is significant."));
   k.push(H2('10.3 Broader impact'));
-  k.push(P("**Safety.** A mis-routed injured animal loses treatment time. The deployed fallback sends an unusable classifier result to the least severe profile; my review decided it should default to the highest severity, but that change is not yet implemented. The free-text gap (KI-23) is the same kind of risk: a report that describes an injury in words but has no photo evidence is not treated as injured by the rule-based paths."));
+  k.push(P("**Safety.** A mis-routed injured animal loses treatment time. The deployed fallback sends an unusable classifier result to the least severe profile. My review decided it should default to the highest severity when the report shows signs of injury; that change is implemented and unit-tested but not deployed, and its word list for free-text injury cues is a heuristic that has not been checked on real reports. A second safety finding came from the revised formula: counting capacity once without an eligibility rule can award a case to a shelter with no open slots, so the rule is part of the change and not optional."));
   k.push(P("**Fairness.** Treating capacity as a score term favors large shelters, and the freshness penalty favors shelters that publish live data over those that do not. Both can disadvantage small or low-resource shelters for reasons unrelated to whether they can care for the animal. The shelter-characteristic fairness check (NFR7) was cut, and the won-share check I did run was too small to detect bias, so this is a design concern, not a measured finding."));
   k.push(P("**Privacy.** A report carries the reporter’s location, photos and free text, which are sent to a hosted model and posted to shelter Slack channels. Reports are anonymous by design, which I state as a design assumption subject to university and institutional policy, not as a settled legal conclusion. No real reporters were involved; a real deployment would need retention limits and consent wording."));
   k.push(P("**Cost and sustainability.** About 100 live model calls were made across the project, at about $0.45 for the two billed batches. A real deployment would pay per case for the classifier call, so repeated or duplicate reports would need caching."));
   k.push(P("**Maintainability and human authority.** The flag allowed a measured rollback in 7.3 s, and pre-registration plus recorded outputs make results auditable. The routing is a recommendation: shelters keep their autonomy preference, and nothing here justifies removing a human from the loop."));
   k.push(callout('The limitation this report must state', [
-    "Every routing result comes from 12 informative synthetic cases annotated by one person, with seven of the twelve (all of set 2) drafted by the AI assistant and approved but not authored by me, and with the formula variants designed around the same trade-offs. The results show how much the formula and the weights each change the winner on those cases. They are not an estimate of how well RescueNet routes real animals, and the best cell (12 of 12 in the post-hoc variant) is a lead, not a validation.",
+    "Every routing result comes from 12 informative synthetic cases annotated by one person, with seven of the twelve (all of set 2) drafted by the AI assistant and approved but not authored by me, and with the formula variants designed around the same trade-offs. The results show how much the formula and the weights each change the winner on those cases. They are not an estimate of how well RescueNet routes real animals, and the best cells (12 of 12 in the zero-slot post-hoc variant, 11 of 12 in the revised-formula comparison) are leads, not validation.",
   ], COL.red, 'B83A32'));
 
   // ---------------- 11. Conclusion
   k.push(H1('11. Conclusion and Remaining Work'));
-  k.push(P("I set out to make RescueNet’s routing decision reproducible and calibrated. The reproducibility goal is met: every weight now traces to a documented judgment, the offline results reproduce byte for byte, and the new path runs behind a flag with a measured rollback. The calibration goal produced a more useful result than expected. Under the production scoring formula the weighting method makes no difference at all, because capacity is counted twice and a farther, roomier shelter wins five of twelve informative cases whatever the weights. The formula is the thing to fix first, and the evidence says how: count capacity once and add a minimum-capacity eligibility rule."));
-  k.push(P("What I cannot say is how well the fixed router would do on real animals. The evidence is synthetic, single-annotator and partly AI-authored, and it should be read as a pre-registered, honest pilot that identifies one defect with a traceable cause, not as validation. The most valuable next steps are the ones that remove my authorship from the evidence."));
-  k.push(tcap(ctx.tbl('t.remaining') + '.', 'Remaining work, in order, with status at this draft'));
+  k.push(P("I set out to make RescueNet’s routing decision reproducible and calibrated. The reproducibility goal is met: every weight now traces to a documented judgment, the offline results reproduce byte for byte, and the new path runs behind a flag with a measured rollback. The calibration goal produced a more useful result than expected. Under the production scoring formula the weighting method made no difference on the evaluated cases, because capacity is counted twice and a farther, roomier shelter wins five of twelve informative cases whatever the weights. Capacity counted twice is a consistent, identifiable contributor to that, not shown to be the only cause. Correcting the formula revealed differences between weighting methods, and the correction needs an open-slot eligibility rule to be safe. That correction now exists in code behind a flag that is off by default."));
+  k.push(P("What I cannot say is how well the corrected router would do on real animals. The evidence is synthetic, single-annotator and partly AI-authored, and it should be read as a pre-registered, honest pilot that identifies one defect with a traceable cause, not as validation. The most valuable next steps are the ones that remove my authorship from the evidence."));
+  k.push(tcap(ctx.tbl('t.remaining') + '.', 'Remaining work, in order, with status at this revision'));
   k.push(table([4000, 1700, 3660], ['Item', 'Status', 'Note'], [
-    ['Hard Stop 6 package (revised report, deck, final test evidence, recorded walkthrough), due Nov 22', 'Next deliverable', 'The walkthrough recording was the criterion missed in Hard Stop 4; it needs a real recording.'],
+    ['Hard Stop 6 package (revised report, deck, final test evidence, recorded walkthrough), due Nov 22', 'This revision is the report', 'The walkthrough recording was the criterion missed in Hard Stop 4; it needs a real recording.'],
+    ['My own read-through of the whole report, bibliography and figures (instructor priority 4)', 'Pending', 'Recorded in Entry 31 when done.'],
     ['Supervisor review with a meeting record (B-04)', 'Open', 'No review has taken place; stated in Section 1.'],
-    ['Independent annotator for set 2 and shelter-expert formula variants (B-03)', 'Open', 'Removes the largest threat to the evidence.'],
-    ['Implement counting capacity once plus a minimum-capacity rule (KI-22); re-run the pre-registered grid on a fresh case set', 'Designed, not implemented', 'Confirmatory test of the post-hoc lead.'],
-    ['Default to highest severity on classifier failure; read free-text injury cues (B-14, KI-23)', 'Decided, not implemented', 'Changes tests and the deployed function.'],
+    ['Independent, blind annotator with Cohen’s kappa; a fresh case set; the repeated 4 × 4 pre-registered (B-03, Section 7.7)', 'Not done', 'The instructor’s top-priority addition; removes the largest threat to the evidence.'],
+    ['Counting capacity once plus an open-slot rule (KI-22): implemented behind `SCORING_FORMULA`; run it on the deployed stack and on a fresh case set', 'Implemented in code, off by default, not deployed', 'The offline comparison is post hoc; a fresh-set run is the confirmatory test.'],
+    ['Default to highest severity on classifier failure; read free-text injury cues (B-14, KI-23)', 'Implemented in code, unit-tested, not deployed', 'The injury-cue word list is not validated on real reports.'],
     ['A real de-identified case with a privacy review (KI-16)', 'Open', 'Needed before any claim about real routing.'],
     ['Reproducibility study of agent-generated weights (B-15)', 'Not started', 'Needs live calls; count and cost to be agreed first.'],
     ['Isolated or warm non-production measurement; plan for the npm advisories (KI-18, KI-15)', 'Open', 'Latency is currently indicative only.'],
   ], { size: 15 }));
   k.push(gap(60));
-  k.push(P("Canvas deadlines after this draft: Hard Stop 6 on November 22, the rehearsal and final package checklist on November 29, and the final applied-project code and results on December 6 (all 11:59 PM EST)."));
+  k.push(P("Canvas deadlines after this revision: Hard Stop 6 on November 22, the rehearsal and final package checklist on November 29, and the final applied-project code and results on December 6 (all 11:59 PM EST)."));
 
   // ---------------- References
   k.push(H1('References', { pageBreakBefore: true, before: 0 }));
@@ -268,7 +329,7 @@ module.exports = function content2(ctx) {
 
   // ---------------- Appendix A
   k.push(H1('Appendix A. Evidence Index and How to Reproduce It', { pageBreakBefore: true, before: 0 }));
-  k.push(P("The repository is private, so a self-contained archive accompanies this report (`rescuenet-full-draft-evidence.zip`). It holds the fixtures and annotations for both sets, every result file, the frozen v1 profiles and recorded classifier outputs, the AHP judgments, the source modules and scripts the results come from, the test suite, the evidence files below, the pre-registration, the known-issues and risk logs, and the cumulative AI-use log. " + R('t.a1') + " maps each result in this report to its file and the command that regenerates it."));
+  k.push(P("The repository is private, so a self-contained archive accompanies this report (`rescuenet-hardstop6-evidence.zip`). It holds the fixtures and annotations for both sets, every result file, the frozen v1 profiles and recorded classifier outputs, the AHP judgments, the source modules and scripts the results come from, the test suite, the evidence files below, the pre-registration, the known-issues and risk logs, and the cumulative AI-use log. " + R('t.a1') + " maps each result in this report to its file and the command that regenerates it."));
   k.push(tcap(ctx.tblA('t.a1', 'Table A1') + '.', 'Where each result comes from'));
   k.push(table([2500, 3560, 3300], ['Result', 'File in the archive', 'Regenerate with / note'], [
     ['Ablation grid, contrasts, heatmap (Section 8.2)', '`eval/results/ablation.json`', '`npx ts-node scripts/run-ablation.ts`; result hash `45369f37a0ab9a73…` identical across three clean-clone runs'],
@@ -283,8 +344,10 @@ module.exports = function content2(ctx) {
     ['Set-2 approval record', '`docs/evidence/sprint-4/annotation-approval.txt`', 'File hash recorded with my approval'],
     ['Student code-review record', '`docs/evidence/sprint-4/student-review-record.md`', 'My replies, verbatim'],
     ['Pre-registration', '`docs/ABLATION_PREREGISTRATION.md`', 'Commit `70c3835`'],
-    ['Test suite', '`test/`', '`npm test`: 122 tests, 8 suites'],
-    ['Known issues and risks', '`KNOWN_ISSUES.md`, `docs/RISK_LOG.md`', 'KI-01 to KI-24, R-01 to R-12'],
+    ['Revised formula comparison, post hoc (Section 8.6)', '`docs/evidence/sprint-7/formula-comparison.json`, `README.md`', '`npx ts-node scripts/compare-formulas.ts`; result hash `4889003df6bed984…`; parity check against the pre-registered F0 and F1 cells'],
+    ['Report generator (Section 1)', '`docs/evidence/sprint-6/` with `package.json` and lockfile', '`npm ci && npm run regenerate` (needs LibreOffice and poppler); built from a clean copy of the repository'],
+    ['Test suite', '`test/`', '`npm test`: 172 tests, 9 suites (122 and 8 at the full-draft tag); includes `formula.test.ts`'],
+    ['Known issues and risks', '`KNOWN_ISSUES.md`, `docs/RISK_LOG.md`', 'KI-01 to KI-24 (KI-22 and KI-23 updated), R-01 to R-12'],
   ], { size: 15 }));
 
   // ---------------- Appendix B: case catalog (generated)
@@ -327,7 +390,7 @@ module.exports = function content2(ctx) {
 
   // ---------------- Appendix D: cumulative AI log (parsed from the repository file)
   k.push(H1('Appendix D. Cumulative AI-Use Log', { pageBreakBefore: true, before: 0 }));
-  k.push(P("Embedded in full, copied from `docs/AI_USE_LOG.md` in the repository at the commit this report was built from, so the log is part of this submission and not only referenced. Entry 28 is this document."));
+  k.push(P("Embedded in full, copied from `docs/AI_USE_LOG.md` in the repository at the commit this report was built from, so the log is part of this submission and not only referenced. Entries 28 and 31 are the entries for this report and its revision."));
   const log = fs.readFileSync(path.join(REPO, 'docs/AI_USE_LOG.md'), 'utf8');
   const entries = log.split(/\n(?=## )/).filter(s => /^## Entry \d+/.test(s));
   assert.ok(entries.length >= 28, 'expected at least 28 log entries, got ' + entries.length);

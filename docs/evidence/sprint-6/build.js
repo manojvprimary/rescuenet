@@ -1,4 +1,4 @@
-// Builds the full-draft report: node build.js  (writes out/report.docx, converts to PDF, fills the contents page numbers)
+// Builds the report: node build.js  (writes out/report.docx, converts to PDF, fills the contents page numbers, then copies both to docs/)
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
@@ -45,8 +45,8 @@ function buildDoc(prevRefs, pagemap, prevHeadings) {
   let children = [...k1, ...k2];
   children = children.flatMap(c => c === '__TOC__' ? tocParagraphs(prevHeadings || heads, pagemap) : [c]);
   const doc = new Document({
-    creator: 'Manoj Venkatachalaiah', title: 'Calibrated Multi-Factor Case Routing for RescueNet: Full Draft of the Final Technical Report',
-    description: 'CISC 699 Assignment 11, Full Draft Submission',
+    creator: 'Manoj Venkatachalaiah', title: 'Calibrated Multi-Factor Case Routing for RescueNet: Revised Draft of the Final Technical Report',
+    description: 'CISC 699 Assignment 12, Hard Stop 6 Submission',
     styles: {
       default: { document: { run: { font: H.BODY, size: 22 } } },
       paragraphStyles: [
@@ -60,7 +60,7 @@ function buildDoc(prevRefs, pagemap, prevHeadings) {
       properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1300, bottom: 1200, left: 1440, right: 1440 } } },
       footers: { default: new Footer({ children: [new Paragraph({
         alignment: AlignmentType.CENTER,
-        children: [new TextRun({ text: 'RescueNet full draft | Manoj Venkatachalaiah | CISC 699 | Page ', font: H.SANS, size: 16, color: H.COL.grey }), new TextRun({ children: [PageNumber.CURRENT], font: H.SANS, size: 16, color: H.COL.grey })],
+        children: [new TextRun({ text: 'RescueNet revised draft | Manoj Venkatachalaiah | CISC 699 | Page ', font: H.SANS, size: 16, color: H.COL.grey }), new TextRun({ children: [PageNumber.CURRENT], font: H.SANS, size: 16, color: H.COL.grey })],
       })] }) },
       children,
     }],
@@ -111,4 +111,9 @@ function makePageMap(pdf, heads) {
   console.log('pages:', pm2.total, '| contents on page', pm2.tocPage, '| page map stable:', same);
   console.log('figures:', r.refs['count.fig'], 'tables:', r.refs['count.tbl']);
   fs.writeFileSync(path.join(OUT, 'pagemap.json'), JSON.stringify(pm2.map, null, 1));
+  // publish: copy the finished files next to the other submissions in docs/
+  const docs = path.join(process.env.RESCUENET_REPO || path.resolve(__dirname, '..', '..', '..'), 'docs');
+  fs.copyFileSync(f, path.join(docs, 'CISC699_HardStop6_Revised_Report.docx'));
+  fs.copyFileSync(path.join(OUT, 'report.pdf'), path.join(docs, 'CISC699_HardStop6_Revised_Report.pdf'));
+  console.log('wrote docs/CISC699_HardStop6_Revised_Report.docx and .pdf');
 })().catch(e => { console.error(e); process.exit(1); });

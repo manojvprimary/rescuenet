@@ -1,0 +1,16 @@
+{
+  "name": "rescuenet-report-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generates the CISC 699 final report (docx and pdf) from the committed evidence. Run: npm ci && npm run regenerate",
+  "scripts": {
+    "figures": "node figs.js",
+    "build": "node build.js",
+    "regenerate": "node figs.js && node build.js"
+  },
+  "dependencies": {
+    "docx": "9.15.4",
+    "sharp": "0.34.5"
+  },
+  "engines": { "node": ">=20" }
+}

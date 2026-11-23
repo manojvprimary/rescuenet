@@ -1,10 +1,24 @@
-# Full draft report: generator (sprint 6)
+# Report generator (sprint 6, used for the Full Draft and the Hard Stop 6 revision)
 
-Generates `docs/CISC699_Full_Draft_Final_Report.docx` (and, through LibreOffice, the PDF).
+Generates `docs/CISC699_HardStop6_Revised_Report.docx` and its PDF (through LibreOffice) from the committed evidence.
+
+## One command
+
+```bash
+cd docs/evidence/sprint-6
+npm ci && npm run regenerate
+```
+
+`npm ci` installs the pinned `docx` (9.15.4) and `sharp` (0.34.5) from `package-lock.json`. `npm run regenerate` draws the figures and builds the report. Both files are written to `docs/`.
+
+Needs on the machine: Node 20 or later, LibreOffice (`soffice`) and poppler (`pdftotext`, `pdfinfo`). No path is machine-specific: the repository root is found relative to these files. To point at another checkout, set `RESCUENET_REPO`.
+
+Tested in a clean copy of the repository (no `node_modules`, no `out/`): it builds and the generator's assertions pass. The page count can differ by one between machines because LibreOffice paginates slightly differently.
+
+## Files
 
 - `figs.js` draws the three new figures. The results heatmap is read from `eval/results/ablation.json`.
-- `content1.js` and `content2.js` hold the report text. `content2.js` also reads the error analysis, the case annotations and fixtures, the AHP judgments and `docs/AI_USE_LOG.md`, so the miss table, case catalog, judgment table and Appendix D are generated, not typed.
-- `build.js` assembles the document in three passes (figure and table numbers, then contents page numbers taken from the rendered PDF). `helpers.js` holds the document helpers.
-- The build asserts the headline numbers against the committed result files and stops if any differ.
-
-Run (needs `docx` and `sharp`, which are not repository dependencies): `npm i --no-save docx sharp`, then `node figs.js && node build.js` from this folder. Paths to the repository are absolute (`/Users/manoj/Downloads/rescuenet`); change `REPO` in `figs.js` and `content2.js` on another machine. `fig/HardStop2_DesignReview/` holds two diagrams reused unchanged from the Hard Stop 2 document. Fonts are Times New Roman, Arial and Courier New so Word and LibreOffice paginate the same way.
+- `content1.js` and `content2.js` hold the report text. `content2.js` also reads the error analysis, the case annotations and fixtures, the AHP judgments, the post-hoc formula comparison (`docs/evidence/sprint-7/formula-comparison.json`) and `docs/AI_USE_LOG.md`, so the miss table, comparison table, case catalog, judgment table and Appendix D are generated, not typed.
+- `build.js` assembles the document in three passes (figure and table numbers, then contents page numbers from the rendered PDF). `helpers.js` holds the document helpers.
+- The build asserts the headline numbers against the committed result files (including that the comparison's production and scoring-only columns equal the pre-registered F0 and F1 cells) and stops if any differ.
+- `fig/HardStop2_DesignReview/` holds two diagrams reused unchanged from the Hard Stop 2 document. Fonts are Times New Roman, Arial and Courier New so Word and LibreOffice paginate alike.

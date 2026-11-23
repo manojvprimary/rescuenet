@@ -30,3 +30,6 @@ npm-debug.log*
 .vscode/
 .idea/
 docs/evidence/sprint-3/cdk-deploy-output.txt
+
+# Report generator build output
+docs/evidence/sprint-6/out/
