@@ -112,7 +112,7 @@ module.exports = function content2(ctx) {
     "npx ts-node scripts/compare-formulas.ts # post-hoc before/after comparison (Section 8.6)",
     "cd docs/evidence/sprint-6 && npm ci && npm run regenerate   # rebuilds this report",
   ]));
-  k.push(P("The ablation’s result hashes were identical across three clean-clone runs under Node 20. The repository is private, so the attached archive is the audit copy (Appendix A). A reader cannot reproduce two things: the live model calls (their recorded output is committed and replayed) and the annotations (which are judgments)."));
+  k.push(P("The ablation’s result hashes were identical across three clean-clone runs under Node 20. The repository is public and the same files are in the self-contained archive on the GitHub release page (https://github.com/manojvprimary/rescuenet/releases/tag/v1.0.0-final; Appendix A). A reader cannot reproduce two things: the live model calls (their recorded output is committed and replayed) and the annotations (which are judgments)."));
 
   k.push(H2('7.7 Independent annotation: protocol and what was done'));
   k.push(P("The instructor named an independent annotator as the most valuable addition. One has now labelled 15 of the cases; the rest of the protocol is not done. The result is in Section 8.7."));
@@ -354,7 +354,7 @@ module.exports = function content2(ctx) {
 
   // ---------------- Appendix A
   k.push(H1('Appendix A. Evidence Index and How to Reproduce It', { pageBreakBefore: true, before: 0 }));
-  k.push(P("The repository is private, so a self-contained archive accompanies this report (`rescuenet-hardstop6-evidence.zip`). It holds the fixtures and annotations for both sets, every result file, the frozen v1 profiles and recorded classifier outputs, the AHP judgments, the source modules and scripts the results come from, the test suite, the evidence files below, the pre-registration, the known-issues and risk logs, and the cumulative AI-use log. " + R('t.a1') + " maps each result in this report to its file and the command that regenerates it."));
+  k.push(P("The repository is public (github.com/manojvprimary/rescuenet), and a self-contained archive of the same files, `rescuenet-final-evidence.zip`, is a download on the GitHub release page (https://github.com/manojvprimary/rescuenet/releases/tag/v1.0.0-final). It holds the fixtures and annotations for both sets, every result file, the frozen v1 profiles and recorded classifier outputs, the AHP judgments, the source modules and scripts the results come from, the test suite, the evidence files below, the pre-registration, the known-issues and risk logs, and the cumulative AI-use log. " + R('t.a1') + " maps each result in this report to its file and the command that regenerates it."));
   k.push(tcap(ctx.tblA('t.a1', 'Table A1') + '.', 'Where each result comes from'));
   k.push(table([2500, 3560, 3300], ['Result', 'File in the archive', 'Regenerate with / note'], [
     ['Ablation grid, contrasts, heatmap (Section 8.2)', '`eval/results/ablation.json`', '`npx ts-node scripts/run-ablation.ts`; result hash `45369f37a0ab9a73…` identical across three clean-clone runs'],

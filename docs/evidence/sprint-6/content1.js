@@ -22,7 +22,7 @@ module.exports = function content1(ctx) {
     FINAL ? ['**Assignment**', 'HU14 CISC 699 Final Applied Project Code or Primary Research (due December 6, 2026, 11:59 PM EST). Builds on the Hard Stop 6 revised draft (Assignment 12) and adds Section 12.'] :
     ['**Assignment**', '12 Hard Stop 6: Draft Report, Deck, and Final Test Evidence (due November 22, 2026, 11:59 PM EST). Revises the Assignment 11 Full Draft after the instructor’s feedback of November 17.'],
     ['**Prepared**', FINAL ? 'December 6, 2026' : 'November 22, 2026'],
-    ['**Repository**', 'github.com/manojvprimary/rescuenet (private), branch `sprint-7/hard-stop-6` (the Full Draft is tag `v0.6.0-full-draft`). A self-contained evidence archive is submitted with this report (Appendix A).'],
+    ['**Repository**', 'github.com/manojvprimary/rescuenet (public), branch `sprint-7/hard-stop-6`, release tag `v1.0.0-final` (the Full Draft is tag `v0.6.0-full-draft`). The self-contained evidence archive `rescuenet-final-evidence.zip` is a download on the GitHub release page, https://github.com/manojvprimary/rescuenet/releases/tag/v1.0.0-final (Appendix A).'],
   ], { size: 17 }));
   k.push(gap(160));
   k.push(H2('Abstract', { before: 120 }));
@@ -67,7 +67,7 @@ module.exports = function content1(ctx) {
     ['Date / phase', 'Week 11 (2026-11-15), 11 Full Draft Submission'],
     ['Purpose', 'Assemble the full draft of the final report from my earlier submissions and repository evidence, and produce the new figures.'],
     ['Prompt / task summary', 'Read the assignment and rubric; read Hard Stops 1 to 4, the midpoint memo, the results memo, the literature brief, the GRAD 695 report, the known-issues list, the pre-registration and the result files; write the report and its generator; draw the overview, evaluation-design and heatmap figures; generate the case catalog and AHP appendices from committed JSON; embed this log.'],
-    ['Output used', 'This document and its PDF, the generator under `docs/evidence/sprint-6/`, and the evidence archive.'],
+    ['Output used', 'This document and its PDF, the generator under `docs/evidence/sprint-6/`, and the evidence archive (GitHub release `v1.0.0-final`).'],
     ['Affected section / artifact', 'The whole report. No application code, fixture, annotation or result file was changed.'],
     ['Human verification', 'The generator asserts the headline numbers against `eval/results/ablation.json` and `docs/evidence/sprint-5/error-analysis.json` and stops if they differ. The test suite was re-run on 2026-11-15: 122 tests in 8 suites passed. The Wilson (1927) citation was checked against publisher metadata. Every figure was inspected after rendering and two layout defects were fixed. **Not verified this session:** the other 14 bibliography entries (verified in Weeks 3 and 4, Entries 7 and 10, not re-fetched) and the prose, which was checked against my earlier documents rather than re-derived.'],
     ['Final student revisions', 'On 2026-11-15 I reviewed page 2 (status and feedback request), Section 1 including this entry, Section 10.3 and the limitation box, and requested no changes. I confirmed the two sections named in the feedback request. I have not read the other sections line by line.'],

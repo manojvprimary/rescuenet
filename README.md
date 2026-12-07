@@ -12,6 +12,8 @@ Full write-up, architecture diagrams, and a screenshot-by-screenshot use-case wa
 
 **What this repository contains now.** The original RescueNet system (GRAD 695) plus the CISC 699 work: an AHP-based weighting path behind `WEIGHTING_MODE`, a pre-registered evaluation harness and ablation, a revised scoring formula behind `SCORING_FORMULA`, a classifier fail-safe, an independent-annotation toolkit, and the evidence and report that go with them. The package version is `1.0.0` (`package.json`); see `CHANGELOG.md` for the release notes and `git tag` for tagged states.
 
+**Where to get it.** This repository (branch `sprint-7/hard-stop-6`, tag `v1.0.0-final`). The final report (PDF and DOCX) is in `docs/`. A self-contained evidence archive, `rescuenet-final-evidence.zip` (with a MANIFEST and SHA-256 hashes), is a download on the release page: https://github.com/manojvprimary/rescuenet/releases/tag/v1.0.0-final. Rebuild it from a checkout with `scripts/make-final-archive.sh`.
+
 **Verify it in about two minutes, no AWS account needed** (Node 20 recommended; `nvm use`):
 
 ```bash
