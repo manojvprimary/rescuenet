@@ -2,7 +2,23 @@
 
 Format: newest first. Versions are git tags. Each entry lists what changed and what was deliberately not changed.
 
-## Unreleased (Hard Stop 6 work, 2026-11-18) — responding to Full Draft feedback
+## Unreleased (final package, 2026-12-06)
+
+### Added
+- Report Section 12 (rubric map, resource evaluation, complexity and failure-path analysis, requirement-to-test matrix, quality-of-life analysis, provenance) and the final report `docs/CISC699_Final_Technical_Evidence_Report.{docx,pdf}`, built with `FINAL=1 node build.js` from `docs/evidence/sprint-6/`.
+- `test/arbitrator.test.ts`: 5 handler-level tests (missing needs profile escalates; profile arriving during the retry scores normally; present at once; no bids; every bid fails a hard constraint).
+- `docs/evidence/final/`: jest results (181 of 181), type-check output and the offline comparison output from the 2026-12-06 re-run.
+- KI-25 (the arbitrator scored with no hard constraints when the needs profile was missing) and KI-26 (possible duplicate bid window), found by reading the code. KI-25 is fixed (see Changed); KI-26 is documented, not fixed.
+- AI log Entry 34.
+
+### Changed
+- **Application code (one change, not deployed):** `lambda/arbitrator/index.ts` now escalates a case when the needs profile is still missing after the 4 s retry, instead of scoring with a default profile that had no hard constraints (KI-25). The unused `defaultProfile()` was removed. Made after the evidence runs; no result, fixture, annotation or hash changed.
+- `KNOWN_ISSUES.md` header and KI-03 (resolved 2026-10-18); `README.md` (final-package section, current test counts); `docs/evidence/sprint-7/README.md` (test count).
+
+### Not changed (deliberately)
+- No application code, fixture, annotation, AHP judgment or pre-registered result file. The revised formula and the fail-safe remain off by default and undeployed.
+
+## Hard Stop 6 work (2026-11-18) — responding to Full Draft feedback
 
 ### Added
 - `SCORING_FORMULA` flag (`production` default, `capacity-once`): capacity counts once in the score and a bid with no open slot is rejected before ranking (`lambda/shared/match.ts`, wired in `lambda/arbitrator/index.ts`, default set in `lib/stacks/lambda-stack.ts`). Off by default; not deployed.

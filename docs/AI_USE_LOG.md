@@ -374,6 +374,28 @@ Structured, per-instance disclosure of AI assistance, reformatted in CISC 699 We
 - **Human Verification:** Executed by the assistant: the packet was checked for leaked ids, names and notes; the form was tested in a browser at desktop and phone width (incomplete submissions are rejected, commas and quotes are escaped); the kappa tool gave 1.00 on a simulated perfect response and passes four unit tests (the suite is now 176 tests in 10 suites); the re-scoring script reproduces the pre-registered F0 and F1 cells and the revised-formula table from the original labels before applying the independent labels. Not verified: the annotator's independence beyond their self-report and the student's statement that they did not discuss the cases; the annotator's experience is self-reported. Result: 13 of 15 agree, kappa 0.75; the two disagreements are SYN-11 and SYN-14.
 - **Final Student Revisions:** To be recorded when the student has reviewed Sections 7.7 and 8.7.
 
+## Entry 33 — Rehearsal and Final Package Checklist (Assignment 13)
+
+- **Tool:** Claude (Anthropic, Claude Sonnet 5.5)
+- **Date / Phase:** Week 13 (2026-11-30), Assignment 13
+- **Purpose:** Audit the final package and draft the rehearsal confirmation and package checklist.
+- **Prompt / Task Summary:** The student asked what was due in CISC 699. The assistant read the assignment and the Hard Stop 6 feedback, ran automated checks, exported a backup PDF of the deck, and drafted the checklist, including likely questions and open-item plans.
+- **Output Used:** `CISC699_Rehearsal_Package_Checklist.docx`, `CISC699_HardStop6_Deck.pdf`, and this log entry.
+- **Affected Section / Artifact:** The checklist and the backup deck; no code, data or report content changed.
+- **Human Verification:** Executed by the assistant: 176 of 176 tests and the type check passed; the formula comparison reproduced the reported hash; report PDF, DOCX and deck matched the repository byte for byte; the zip passed its integrity test; the four report links returned HTTP 200. Found open: the Hard Stop 6 branch is not on GitHub. Rehearsal times and notes are not produced by the assistant.
+- **Final Student Revisions:** To be recorded by the student.
+
+## Entry 34 — Final Package: Rubric Addendum, Test Matrix, Known-Issue Refresh (Assignment 14)
+
+- **Tool:** Claude (Anthropic, Claude Sonnet 5.5)
+- **Date / Phase:** Week 14 (2026-12-06), final applied project package
+- **Purpose:** Close the gaps between the Hard Stop 6 report and the final rubric: add a resource evaluation, a theoretical and system analysis (complexity, resource use, failure paths), a requirement-to-test matrix with a re-run, a quality-of-life analysis, a provenance table and a rubric-to-section map; refresh the known-issues list; re-run the evidence.
+- **Prompt / Task Summary:** The student asked what could be improved before the final submission and where the weakest points in the pipeline are, then asked the assistant to do whatever it could itself and bring the rest to the student one item at a time. The assistant read the code, the known-issues list and the report, re-ran the tests and the offline evaluation, and wrote the additions.
+- **Output Used:** Report Section 12 (`docs/evidence/sprint-6/content3.js`) and the final report build; `KNOWN_ISSUES.md` (header and KI-03 refreshed, KI-25 and KI-26 added; KI-25 later marked fixed); `lambda/arbitrator/index.ts` (KI-25 fix) and `test/arbitrator.test.ts`; `docs/evidence/final/` (test, type-check and comparison outputs); `docs/evidence/sprint-7/README.md` (test count); `README.md` and `CHANGELOG.md` updates; this entry.
+- **Affected Section / Artifact:** Documentation, plus one application-code change made after the evidence runs: `lambda/arbitrator/index.ts` now escalates when the needs profile is still missing after the 4 s retry (KI-25) instead of scoring with a default profile that had no hard constraints; the unused `defaultProfile()` was deleted. The student chose this fix over documenting only. Not deployed. No fixture, annotation, AHP judgment or pre-registered result file was changed, and the offline evaluation does not call the handler.
+- **Human Verification:** Executed by the assistant on 2026-12-06: `npx jest` 181 of 181 passed in 11 suites (176 of 176 in 10 suites before the KI-25 test was added); `npx tsc --noEmit` exit 0; `scripts/compare-formulas.ts` reproduced result hash `4889003df6bed984…`; `scripts/run-ablation.ts` reproduced hash `45369f37a0ab9a73…`; the report generator asserts that every test named in the matrix exists and passed; a scan of tracked files found no credentials, keys or AWS account ARNs. **Not verified by the assistant:** the five-criteria assessments in Section 12.2 are the assistant's judgments from the report's own records and were not checked by re-fetching each source; the complexity table is derived from reading the code, not from new measurements; KI-26 comes from reading the code and was not reproduced; the KI-25 fix is tested only with mocked AWS clients, not on the deployed stack.
+- **Final Student Revisions:** To be recorded by the student.
+
 ---
 
 ## Prior AI Use (ISEM 502 / GRAD 695, narrative summary — predates this schema)

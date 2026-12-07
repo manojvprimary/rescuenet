@@ -8,6 +8,33 @@ Full write-up, architecture diagrams, and a screenshot-by-screenshot use-case wa
 
 ---
 
+## Final package (CISC 699, 2026-12-06)
+
+**What this repository contains now.** The original RescueNet system (GRAD 695) plus the CISC 699 work: an AHP-based weighting path behind `WEIGHTING_MODE`, a pre-registered evaluation harness and ablation, a revised scoring formula behind `SCORING_FORMULA`, a classifier fail-safe, an independent-annotation toolkit, and the evidence and report that go with them. The package version is `1.0.0` (`package.json`); see `CHANGELOG.md` for the release notes and `git tag` for tagged states.
+
+**Verify it in about two minutes, no AWS account needed** (Node 20 recommended; `nvm use`):
+
+```bash
+npm ci
+npm run typecheck                        # expect no output
+npm test                                 # expect 181 tests in 11 suites, all passing (about 20 s)
+npx ts-node scripts/compare-formulas.ts  # offline demo: production vs revised formula on the 12 informative cases
+                                         # expect result hash 4889003df6bed984459cc6b9d920a37d07acbf9652e74f1f034a0f558fb0c2f9
+npx ts-node scripts/run-ablation.ts      # pre-registered 4 x 4 ablation; expect result hash 45369f37a0ab9a73839786df69899be8d87f1b474a17d964218dcd2fe2af947b
+```
+
+**The report** is `docs/CISC699_Final_Technical_Evidence_Report.pdf` (generated; `docs/evidence/sprint-6/README.md` explains how to rebuild it). Section 12 maps the seven rubric criteria to the evidence and holds the resource evaluation, the failure-path analysis, the requirement-to-test matrix, the quality-of-life analysis and the provenance table. `docs/evidence/final/` keeps the outputs of the 2026-12-06 re-run.
+
+**What the evidence shows, and what it does not.** On 12 informative synthetic cases the original scoring formula limited what any weighting could do (7 of 12 correct under every weighting). Counting capacity once, with an open-slot eligibility rule, raised case-specific weightings to 10 or 11 of 12, but the best contrast is 3 to 0 (p = 0.25), so it is not statistically established. The AHP path improves auditability and reproducibility; it is **not** shown to be more accurate. All cases are synthetic; one independent annotator agreed on 13 of 15 (kappa 0.75). Nothing about the revised formula is deployed.
+
+**Known issues and open work.** `KNOWN_ISSUES.md` lists KI-01 to KI-26 with status, including two found in the final review (KI-25, fixed by escalating instead of scoring without constraints, not deployed; KI-26, documented only). Not done: a fresh independently labelled case set, a second annotator, a real de-identified case, supervisor review, a live run of the revised formula.
+
+**Provenance, AI use and license.** Most of the code, tests and report were written by an AI assistant at the author's direction and verified by execution; `docs/AI_USE_LOG.md` (34 entries) records each use and report Section 12.6 gives a component-by-component table. Third-party packages keep their own licenses. Repository license: see the `LICENSE` file if present; if there is none, all rights are reserved by the author and the code is submitted for academic assessment.
+
+**Credentials.** None are committed. Secrets are read from AWS Secrets Manager at run time; `mobile/.env.example` holds placeholders.
+
+---
+
 ## Repository layout
 
 This is two projects in one repo: an AWS CDK backend at the root, and a standalone Expo/React Native mobile app in `mobile/`.
@@ -44,7 +71,7 @@ rescuenet/
 │   └── shared/
 │       ├── utils.ts            # DynamoDB client, EventBridge helper, haversine distance, shared types
 │       ├── scoring.ts          # Pure scoring helpers (species match) extracted from the arbitrator for testing
-│       ├── weights.ts          # Pure case-specific weight derivation (AHP archetype blend); not yet wired in
+│       ├── weights.ts          # Pure case-specific weight derivation (AHP archetype blend); used by needs-profile when WEIGHTING_MODE is blend or top
 │       ├── ahp-weights.json    # AHP vectors per case archetype (v1, built from the adopted judgments in eval/ahp/)
 │       ├── ahp.ts              # AHP arithmetic: judgments -> weights, lambda_max, CI, CR, one-step perturbations
 │       ├── match.ts            # Pure shelter scoring extracted verbatim from the arbitrator (used by the harness)
@@ -53,7 +80,7 @@ rescuenet/
 │
 ├── eval/                       # Evaluation harness, fixtures, annotations, AHP judgments, frozen v1 profiles, results
 ├── scripts/                    # smoke test, harness CLIs, AHP elicit/adopt/build, live Bedrock freeze/classify, evidence capture
-├── test/                       # Jest tests (108); run with `npm test`
+├── test/                       # Jest tests (181 in 11 suites); run with `npm test`
 │
 ├── mobile/                     # Expo React Native app (own package.json, deploys independently)
 │   ├── app/                    # Screens (file-based routing via Expo Router)
@@ -131,7 +158,7 @@ These steps need no AWS account and no deployment. They install dependencies, ty
 nvm use 20            # reads .nvmrc; Lambda runs Node 20. (Developed on Node 25.9, see docs/RISK_LOG.md R-05)
 npm ci                # exact versions from package-lock.json
 npm run typecheck     # tsc --noEmit over every Lambda; expect no output
-npm test              # Jest; expect 36 tests passing
+npm test              # Jest; all tests pass (36 at the v0.1.0 baseline, 181 in the final package)
 npm run smoke         # runs scripts/smoke-weights.ts; expect "SMOKE TEST PASSED" and exit code 0
 ```
 
@@ -145,7 +172,7 @@ Everything below runs offline from a clone; none of it touches AWS. Use Node 20 
 
 ```bash
 npm ci
-npm run typecheck && npm test            # 108 tests
+npm run typecheck && npm test            # all tests pass (108 at Hard Stop 3, 181 now)
 npm run smoke                            # weight blend + fallback + species check
 npx ts-node scripts/run-eval.ts          # harness: 8 synthetic cases, rule-based classifier, current AHP vectors
 npx ts-node scripts/run-eval.ts --classifier file:eval/results/classifier-recorded-2026-10-11T01-12-15-757Z.json

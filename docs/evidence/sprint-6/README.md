@@ -9,6 +9,8 @@ cd docs/evidence/sprint-6
 npm ci && npm run regenerate
 ```
 
+For the final package, set `FINAL=1` (`FINAL=1 node build.js`, after `node figs.js`): it adds Section 12 (`content3.js`), switches the cover and footer, and writes `docs/CISC699_Final_Technical_Evidence_Report.{docx,pdf}` instead of the Hard Stop 6 files. `content3.js` reads `docs/evidence/final/` and asserts every number it quotes.
+
 `npm ci` installs the pinned `docx` (9.15.4) and `sharp` (0.34.5) from `package-lock.json`. `npm run regenerate` draws the figures and builds the report. Both files are written to `docs/`.
 
 Needs on the machine: Node 20 or later, LibreOffice (`soffice`) and poppler (`pdftotext`, `pdfinfo`). No path is machine-specific: the repository root is found relative to these files. To point at another checkout, set `RESCUENET_REPO`.

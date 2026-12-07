@@ -6,6 +6,8 @@ const FIG = (f) => path.join(__dirname, 'fig', f);
 const FIGSRC = (d, f) => path.join(__dirname, 'fig', d, f);
 const REPO = process.env.RESCUENET_REPO || path.resolve(__dirname, '..', '..', '..');   // repository root, found relative to this file
 
+const FINAL = process.env.FINAL === '1';
+
 module.exports = function content1(ctx) {
   const R = ctx.ref;
   const k = [];
@@ -13,20 +15,29 @@ module.exports = function content1(ctx) {
   // ---------------- Title block and abstract
   k.push(new Paragraph({ spacing: { before: 200, after: 60 }, children: [new TextRun({ text: 'CISC 699 Applied Project in Computer Information Sciences', font: SANS, size: 19, color: COL.grey })] }));
   k.push(new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: 'Calibrated Multi-Factor Case Routing for RescueNet', font: SANS, size: 44, bold: true, color: COL.dark })] }));
-  k.push(new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: 'Revised draft of the final technical report (Hard Stop 6)', font: SANS, size: 26, color: COL.teal })] }));
+  k.push(new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: FINAL ? 'Final technical evidence report (final package)' : 'Revised draft of the final technical report (Hard Stop 6)', font: SANS, size: 26, color: COL.teal })] }));
   k.push(table([2100, 7260], null, [
     ['**Student**', 'Manoj Venkatachalaiah'],
     ['**Instructor**', 'Majid Shaalan, Ph.D.'],
+    FINAL ? ['**Assignment**', 'HU14 CISC 699 Final Applied Project Code or Primary Research (due December 6, 2026, 11:59 PM EST). Builds on the Hard Stop 6 revised draft (Assignment 12) and adds Section 12.'] :
     ['**Assignment**', '12 Hard Stop 6: Draft Report, Deck, and Final Test Evidence (due November 22, 2026, 11:59 PM EST). Revises the Assignment 11 Full Draft after the instructor’s feedback of November 17.'],
-    ['**Prepared**', 'November 22, 2026'],
+    ['**Prepared**', FINAL ? 'December 6, 2026' : 'November 22, 2026'],
     ['**Repository**', 'github.com/manojvprimary/rescuenet (private), branch `sprint-7/hard-stop-6` (the Full Draft is tag `v0.6.0-full-draft`). A self-contained evidence archive is submitted with this report (Appendix A).'],
   ], { size: 17 }));
   k.push(gap(160));
   k.push(H2('Abstract', { before: 120 }));
   k.push(P("RescueNet is a multi-agent system on AWS that routes reports of stray, injured and lost animals to animal shelters. Shelters bid on each case and an arbitrator scores the bids with a weighted match function. This project hardened that routing decision before any real shelter is asked to depend on it. I audited the deployed scoring function and documented its defects. I replaced the scoring weights that a language model wrote anew for every case with a reproducible design: three Analytic Hierarchy Process (AHP) weight vectors, blended per case by the probabilities a temperature-0 classifier assigns to three case archetypes, and deployed behind a configuration flag so that rollback is a setting change. I then built a pre-registered evaluation harness and ran a 4 × 4 ablation of four scoring formulas against four weighting methods on 16 synthetic cases."));
   k.push(P("The main finding is bounded. On the evaluated synthetic cases, the production scoring formula limited the effect of weighting choices: with it, all four weighting methods, including equal weights, route the same 7 of 12 informative cases to the annotated best shelter. All five misses share one pattern, a farther shelter with more open slots outranking a nearer one, and open capacity entering the score twice is a consistent, identifiable contributor to that pattern. It is not shown to be the only cause: one miss (SYN-11) is fixed only by also changing the distance scale. Correcting the formula revealed differences between weighting methods: counting capacity once raises correct routing to 9 or 10 of 12 when weights are case-specific, and to 11 of 12 when combined with a 10 km distance scale, but no contrast is statistically significant (the best is 3 cases to 0, p = 0.25). A later check found that counting capacity once is unsafe on its own, because it can award a case to a shelter with no open slots; an open-slot eligibility rule prevents that. The cases are synthetic, were labelled by one person (with the independent check described below), and half of them (7 of the 12 informative ones) were written by the AI assistant, so the results are not an estimate of real-world routing accuracy. The v2 path improves auditability and reproducibility; it is not shown to be more accurate than the original."));
-  k.push(P("Since the full draft I implemented the corrected formula and the open-slot rule behind a configuration flag that is off by default, added regression and fault tests (176 tests in 10 suites with the agreement tests), made the classifier fail safe toward the highest severity, and compared the revised formula with the production one after the fact. That comparison is post hoc and is reported as a lead, not as validation. One independent annotator has since labelled 15 of the cases blind. They agreed with the existing labels on 13 of 15 (Cohen’s kappa 0.75) and disagreed on SYN-11, one of the five misses (Section 8.7). A fresh case set and a repeated 4 × 4 are still not done."));
+  k.push(P("Since the full draft I implemented the corrected formula and the open-slot rule behind a configuration flag that is off by default, added regression and fault tests (181 tests in 11 suites with the agreement and arbitrator tests), made the classifier fail safe toward the highest severity, and compared the revised formula with the production one after the fact. That comparison is post hoc and is reported as a lead, not as validation. One independent annotator has since labelled 15 of the cases blind. They agreed with the existing labels on 13 of 15 (Cohen’s kappa 0.75) and disagreed on SYN-11, one of the five misses (Section 8.7). A fresh case set and a repeated 4 × 4 are still not done."));
 
+  if (FINAL) {
+    k.push(gap(60));
+    k.push(callout('What changed since the Hard Stop 6 draft', [
+      "**Added:** Section 12, which maps the seven rubric criteria and the assignment tasks to this report and adds a resource evaluation, a theoretical and system analysis with failure paths, a requirement-to-test matrix with a 2026-12-06 re-run, a quality-of-life analysis, and a provenance table. AI log Entry 34 records how it was produced.",
+      "**One code change, made after the evidence runs and not deployed:** KI-25. If the needs profile is still missing when the bid window closes and the 4 s retry finds none, the arbitrator now escalates the case instead of scoring it with a default profile that had no hard constraints. It is covered by 5 new handler tests (`test/arbitrator.test.ts`). **Found and documented, not fixed:** KI-26 (a possible duplicate bid window). `KNOWN_ISSUES.md` was also brought up to date (KI-03 is resolved).",
+      "**Unchanged:** every result, figure, number and conclusion in Sections 1 to 11. The offline evaluation does not call the arbitrator handler, so the KI-25 change does not affect any of them. The test suite is 181 tests in 11 suites, all passing on 2026-12-06. The open items listed on the next page are still open.",
+    ]));
+  }
   // ---------------- Response to the Full Draft feedback
   k.push(H2('Response to the Full Draft feedback', { pageBreakBefore: true, before: 0 }));
   k.push(P("Dr. Shaalan’s Full Draft feedback of November 17 set four priorities and two comments on Sections 7 and 9. " + R('t.resp') + " gives what I did about each, its status on November 23, and where it appears. Status is stated plainly: one priority is only partly done."));
@@ -72,6 +83,19 @@ module.exports = function content1(ctx) {
     ['Final student revisions', 'On 2026-11-23 I read the revised report and asked for no changes before the independent annotation was added. I did not record which parts I checked line by line.'],
   ], { size: 16 }));
   k.push(gap(120));
+  if (FINAL) {
+    k.push(tcap('Entry 34.', 'Final package: rubric addendum, test matrix, known-issue refresh'));
+    k.push(table([2300, 7060], ['Field', 'Detail'], [
+      ['Tool', 'Claude (Anthropic, Claude Sonnet 5.5)'],
+      ['Date / phase', 'Week 14 (2026-12-06), final applied project package'],
+      ['Purpose', 'Add Section 12 (rubric map, resource evaluation, system analysis, test matrix, quality of life, provenance), refresh the known-issues list, and re-run the evidence.'],
+      ['Output used', 'Section 12 of this document; `KNOWN_ISSUES.md` (KI-25 fixed and KI-26 added); `docs/evidence/final/`; AI log Entry 34.'],
+      ['Affected section / artifact', 'Documentation only. No application code, fixture, annotation, AHP judgment or pre-registered result file was changed.'],
+      ['Human verification', 'Executed by the assistant: 181 of 181 tests, type check, both result hashes reproduced, and a credential scan. **Not verified:** the resource assessments in 12.2 (judgments, not re-fetched), the complexity table (read from code, not measured), KI-26 (read from code, not reproduced).'],
+      ['Final student revisions', 'To be recorded by the student.'],
+    ], { size: 16 }));
+    k.push(gap(100));
+  }
   k.push(H3('What the AI did and what I decided across the project'));
   k.push(table([3300, 1900, 4160], ['Decision or step', 'Who', 'Basis'], [
     ['Project scope: harden the router, not replace the architecture', 'Supervisor’s mandate; scoped by the student', 'Hard Stop 1, Section 3; scope capped at three archetype profiles by the supervisor on Sep 27'],
@@ -80,7 +104,7 @@ module.exports = function content1(ctx) {
     ['Set 1 cases and annotations (8)', 'Student', 'Committed before any harness existed (`fdb6171`)'],
     ['Set 2 cases and annotations (8); formula variants F1 to F3', 'AI wrote; student read all eight and approved', 'Approval recorded with file hash (`docs/evidence/sprint-4/annotation-approval.txt`); no edits requested'],
     ['Code, tests, harness, this report', 'AI', 'Verified by execution and by the checks above, not by line-by-line reading'],
-    ['Revised formula, open-slot rule, classifier fail-safe and 48 tests (Entry 30)', 'AI wrote; student asked for the feedback to be incorporated', 'Verified by execution (176 tests pass, pre-registered hash unchanged, parity check); the student has not yet reviewed the diff'],
+    ['Revised formula, open-slot rule, classifier fail-safe and 48 tests (Entry 30)', 'AI wrote; student asked for the feedback to be incorporated', 'Verified by execution (181 tests pass, pre-registered hash unchanged, parity check); the student has not yet reviewed the diff'],
     ['Independent annotation of 15 cases (instructor priority 1; Entry 32)', 'A friend of mine labelled; AI built the blind packet, form and agreement tools', 'The annotator’s answers are their own; independence is their self-report plus my not discussing the cases. No fresh case set or second annotator yet'],
     ['Student-led code review', 'Student (replies recorded verbatim)', 'Items 1 to 4 answered in detail; item 5 (ablation and five AHP pairs) answered “looks good to me” without pair-by-pair justification'],
   ], { size: 16 }));
@@ -165,7 +189,7 @@ module.exports = function content1(ctx) {
   k.push(P(R('f.overview') + " shows the deployed system. The project changes two components, `needs-profile` (how weights are derived) and the `arbitrator` (how bids are scored), and treats everything else as a stable dependency. A submitted report fans out to the image, geocoding and duplicate-detection agents; once those finish, `CasePublished` fans out again to `needs-profile` and both bidding agents in parallel, and the arbitrator collects bids and assigns the case (" + R('f.flow') + ")."));
   k.push(...figure(FIG('f1-overview.png'), 6.3, capRuns(ctx.fig('f.overview') + '.', 'RescueNet system overview. Blue marks the two components this project changed; green is the GRAD 695 system, unchanged.')));
   k.push(...figure(FIGSRC('HardStop2_DesignReview', '342b7dd9933146c934f5b850de6a782a8f36f052.png'), 6.3, capRuns(ctx.fig('f.flow') + '.', 'Case-routing data flow, drawn from the EventBridge rules. Dashed red marks what this project modified.')));
-  k.push(P("Two properties of the data flow shape the design. `needs-profile` and the bidders start at the same moment, so neither can assume the needs profile exists; the current code handles this with bounded waits and then a default profile, and v2 replaces that default with an AHP vector. And bids from tier-1 (live capacity feed) and tier-2 (human coordinators on Slack) are identical `ShelterBid` records by the time they reach the arbitrator, so scoring needs no tier-specific logic."));
+  k.push(P("Two properties of the data flow shape the design. `needs-profile` and the bidders start at the same moment, so neither can assume the needs profile exists; the code handles this with bounded waits; if the needs profile is still missing when the bid window closes, the arbitrator now escalates the case (earlier it scored with a default profile, KI-25). And bids from tier-1 (live capacity feed) and tier-2 (human coordinators on Slack) are identical `ShelterBid` records by the time they reach the arbitrator, so scoring needs no tier-specific logic."));
   k.push(H2('5.2 The v1 scoring function and its defects'));
   k.push(P("The arbitrator scores each eligible bid as a weighted sum of five factors, scaled by the shelter’s stated confidence and a data-freshness multiplier. The following is the production formula (F0), reproduced from the code."));
   k.push(...code([

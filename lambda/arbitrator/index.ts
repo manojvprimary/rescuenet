@@ -80,11 +80,14 @@ async function scoreAndAssign(caseId: string) {
     if (retry.Item?.needsProfile) {
       caseItem = retry.Item;
     } else {
-      console.warn(`needsProfile still missing for ${caseId} after retry — using defaultProfile()`);
+      // Final package (KI-25): do not score without hard constraints. The old default profile had none, so an
+      // injured animal would not have required a vet. Hand the case to a human instead.
+      console.error(`needsProfile still missing for ${caseId} after retry — escalating instead of scoring without hard constraints`);
+      return escalate(caseId, 'The needs profile was not available when the bid window closed; escalated instead of scoring without hard constraints.');
     }
   }
 
-  const needsProfile = (caseItem.needsProfile ?? defaultProfile()) as NeedsProfile;
+  const needsProfile = caseItem.needsProfile as NeedsProfile;
   const caseLocation = caseItem.location as { lat: number; lng: number };
 
   // Read all bids for this case
@@ -198,15 +201,6 @@ async function getShelterLocations(ids: string[]): Promise<Record<string, Partia
     if (r.Item) out[id] = (r.Item as { location?: { lat: number; lng: number } }).location ?? {};
   }));
   return out;
-}
-
-function defaultProfile(): NeedsProfile {
-  return {
-    hardConstraints: [],
-    softWeights:     { vet_care: 0.10, pickup_urgency: 0.30, species_specialization: 0.20, proximity: 0.30, long_term_care: 0.10 },
-    urgencyLevel:    'MEDIUM',
-    reasoning:       'Default profile.',
-  };
 }
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));

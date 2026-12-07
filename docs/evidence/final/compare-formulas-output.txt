@@ -1,0 +1,14 @@
+POST-HOC before/after on the 12 informative synthetic cases, production code paths, same inputs.
+before = production formula; scoring only = capacity counted once (pre-registered F1); after = capacity once + open-slot eligibility rule (the revised formula)
+
+method   n   correct before / scoring only / after   zero-slot awards before / scoring only / after   escalated after
+equal    12  7/12  7/12  7/12                       0  0  0                                        0
+v1       12  7/12  9/12  10/12                      0  1  0                                        0
+blend    12  7/12  10/12  11/12                     0  1  0                                        0
+top      12  7/12  10/12  11/12                     0  1  0                                        0
+
+Cells where the revised SCORING alone awards the case to a shelter with no open slots: SYN-04/v1, SYN-04/blend, SYN-04/top
+Cells where the full revised formula does so: 0
+Parity: production and scoring-only winners equal the pre-registered F0 and F1 cells in every cell.
+result hash: 4889003df6bed984459cc6b9d920a37d07acbf9652e74f1f034a0f558fb0c2f9
+wrote docs/evidence/sprint-7/formula-comparison.json

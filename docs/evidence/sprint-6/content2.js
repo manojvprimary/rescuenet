@@ -47,7 +47,7 @@ module.exports = function content2(ctx) {
     ['`scripts/`', 'Runners for the evaluation, ablation, sensitivity, comparison, error analysis, the post-hoc before/after formula comparison (`compare-formulas.ts`), the billed classifier run, and the clean-clone evidence capture.', 'Outputs are the committed result files'],
   ], { size: 16, keep: false }));
   k.push(gap(80));
-  k.push(P("The full suite is now 176 tests in 10 suites (122 in 8 at the full draft): 50 new tests and one changed test for the formula work (Section 6.5) and 4 for the agreement calculation (Section 7.7). The previous count was re-run on 2026-11-15, and the current count is re-run for this revision (Appendix A). Two checks make a green result meaningful rather than assumed: the scoring oracle test described above, and the golden files that pin the v1 prompt to the pre-change handler. Most of the pipeline outside these modules has no automated tests (KI-04); the evidence for those components is the deployed measurement in Section 8.5."));
+  k.push(P("The full suite is now 181 tests in 11 suites (122 in 8 at the full draft): 50 new tests and one changed test for the formula work (Section 6.5) 4 for the agreement calculation (Section 7.7) and 5 for the arbitrator handler (KI-25, Section 12.4). The previous count was re-run on 2026-11-15, and the current count is re-run for this revision (Appendix A). Two checks make a green result meaningful rather than assumed: the scoring oracle test described above, and the golden files that pin the v1 prompt to the pre-change handler. Most of the pipeline outside these modules has no automated tests (KI-04); the evidence for those components is the deployed measurement in Section 8.5."));
   k.push(H2('6.2 Toolchain and reproducibility'));
   k.push(P("Lambda runs Node 20 while the development machine defaults to Node 25.9, so a result could pass locally and differ in production. Every evidence capture therefore clones the committed repository into a temporary directory and runs the checks under Node 20.20.2, writing exit codes from the script rather than typing them. The check covers install from the lockfile, type-check, the test suite, a smoke test, the AHP consistency check, three repeated runs of each evaluation with identical result hashes, and a comparison of the annotation hash with the first commit that added it. Two warnings are recorded rather than hidden: `npm audit` reports 37 advisories, all test-time except one in a bundled CDK dependency (KI-15), and `cdk synth` was not verified on a machine without my AWS configuration (KI-06)."));
   k.push(H2('6.3 Deployment behind a flag'));
@@ -105,7 +105,7 @@ module.exports = function content2(ctx) {
   k.push(H2('7.6 Reproducibility'));
   k.push(...code([
     "git clone https://github.com/manojvprimary/rescuenet.git && cd rescuenet && git checkout sprint-7/hard-stop-6",
-    "nvm use && npm ci && npm test            # 176 tests, 10 suites (122 and 8 at the full-draft tag)",
+    "nvm use && npm ci && npm test            # 181 tests, 11 suites (122 and 8 at the full-draft tag)",
     "npx ts-node scripts/run-ablation.ts      # pre-registered run; prints the tables",
     "npx ts-node scripts/run-ablation.ts --production-bids   # labelled post-hoc variant",
     "npx ts-node scripts/error-analysis.ts    # error analysis (Section 8.3)",
@@ -247,7 +247,7 @@ module.exports = function content2(ctx) {
   k.push(table([1900, 4660, 2800], ['Type', 'Statement', 'Basis and strength'], [
     ['Verified behavior', 'The production scoring function counts open slots in two terms, and the pure scoring module reproduces the arbitrator’s arithmetic exactly.', 'Code audit and an oracle test over 216 combinations; strong'],
     ['Verified behavior', 'The v2 weights are a convex combination of three AHP vectors, are deterministic given the classifier probabilities, and reproduce byte for byte (identical result hashes across repeated clean-clone runs).', 'Tests and hashes; strong for the offline code'],
-    ['Verified behavior', 'The revised formula and open-slot rule behave as specified, never rank a zero-slot bid, and the fail-safe returns the highest-severity vector for injury cues. The flag defaults to the production behavior.', '176 tests in 10 suites; strong for the code, not deployed'],
+    ['Verified behavior', 'The revised formula and open-slot rule behave as specified, never rank a zero-slot bid, and the fail-safe returns the highest-severity vector for injury cues. The flag defaults to the production behavior.', '181 tests in 11 suites; strong for the code, not deployed'],
     ['Observed result', 'With the production formula, all four weighting methods, including equal weights, route the same 7 of 12 informative cases correctly.', 'Pre-registered grid; 12 synthetic cases, one annotator; directional'],
     ['Observed result', 'Counting capacity once gains 2 or 3 cases under case-specific weights and none under equal weights; the best contrast is 3 to 0, p = 0.25.', 'Pre-registered; not significant; the least-established of the observed results'],
     ['Observed result', 'Counting capacity once alone can award a case to a shelter with no open slots; with an eligibility rule the post-hoc count is 10, 11 and 11 of 12 under v1, blend and top.', 'Post hoc, same cases; a lead, not validation'],
@@ -372,7 +372,7 @@ module.exports = function content2(ctx) {
     ['Independent annotation (Sections 7.7 and 8.7)', '`eval/independent/` (`blind-packet.md`, `blind-form.html`, `response-completed.csv`, `agreement-result.json`, `rescore.json`, `private/answer-key.json`)', '`scripts/make-blind-packet.ts`, `annotator-kappa.ts`, `independent-rescore.ts`; re-scoring hash `0c88e26bafaac798…`; the answer key is for me and was not shown to the annotator'],
     ['Revised formula comparison, post hoc (Section 8.6)', '`docs/evidence/sprint-7/formula-comparison.json`, `README.md`', '`npx ts-node scripts/compare-formulas.ts`; result hash `4889003df6bed984…`; parity check against the pre-registered F0 and F1 cells'],
     ['Report generator (Section 1)', '`docs/evidence/sprint-6/` with `package.json` and lockfile', '`npm ci && npm run regenerate` (needs LibreOffice and poppler); built from a clean copy of the repository'],
-    ['Test suite', '`test/`', '`npm test`: 176 tests, 10 suites (122 and 8 at the full-draft tag); includes `formula.test.ts` and `kappa.test.ts`'],
+    ['Test suite', '`test/`', '`npm test`: 181 tests, 11 suites (122 and 8 at the full-draft tag); includes `formula.test.ts` and `kappa.test.ts`'],
     ['Known issues and risks', '`KNOWN_ISSUES.md`, `docs/RISK_LOG.md`', 'KI-01 to KI-24 (KI-22 and KI-23 updated), R-01 to R-12'],
   ], { size: 15 }));
 

@@ -8,6 +8,8 @@ const {
 const H = require('./helpers');
 const content1 = require('./content1');
 const content2 = require('./content2');
+const content3 = require('./content3');
+const FINAL = process.env.FINAL === '1';
 
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -41,12 +43,13 @@ function buildDoc(prevRefs, pagemap, prevHeadings) {
   const ctx = makeCtx(prevRefs);
   const k1 = content1(ctx);
   const k2 = content2(ctx);
+  const k3 = FINAL ? content3(ctx) : [];
   const heads = H.HEADINGS.filter(h => h.level === 1);
-  let children = [...k1, ...k2];
+  let children = [...k1, ...k2, ...k3];
   children = children.flatMap(c => c === '__TOC__' ? tocParagraphs(prevHeadings || heads, pagemap) : [c]);
   const doc = new Document({
-    creator: 'Manoj Venkatachalaiah', title: 'Calibrated Multi-Factor Case Routing for RescueNet: Revised Draft of the Final Technical Report',
-    description: 'CISC 699 Assignment 12, Hard Stop 6 Submission',
+    creator: 'Manoj Venkatachalaiah', title: FINAL ? 'Calibrated Multi-Factor Case Routing for RescueNet: Final Technical Evidence Report' : 'Calibrated Multi-Factor Case Routing for RescueNet: Revised Draft of the Final Technical Report',
+    description: FINAL ? 'CISC 699 Final Applied Project, final package' : 'CISC 699 Assignment 12, Hard Stop 6 Submission',
     styles: {
       default: { document: { run: { font: H.BODY, size: 22 } } },
       paragraphStyles: [
@@ -60,7 +63,7 @@ function buildDoc(prevRefs, pagemap, prevHeadings) {
       properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1300, bottom: 1200, left: 1440, right: 1440 } } },
       footers: { default: new Footer({ children: [new Paragraph({
         alignment: AlignmentType.CENTER,
-        children: [new TextRun({ text: 'RescueNet revised draft | Manoj Venkatachalaiah | CISC 699 | Page ', font: H.SANS, size: 16, color: H.COL.grey }), new TextRun({ children: [PageNumber.CURRENT], font: H.SANS, size: 16, color: H.COL.grey })],
+        children: [new TextRun({ text: (FINAL ? 'RescueNet final package' : 'RescueNet revised draft') + ' | Manoj Venkatachalaiah | CISC 699 | Page ', font: H.SANS, size: 16, color: H.COL.grey }), new TextRun({ children: [PageNumber.CURRENT], font: H.SANS, size: 16, color: H.COL.grey })],
       })] }) },
       children,
     }],
@@ -113,7 +116,8 @@ function makePageMap(pdf, heads) {
   fs.writeFileSync(path.join(OUT, 'pagemap.json'), JSON.stringify(pm2.map, null, 1));
   // publish: copy the finished files next to the other submissions in docs/
   const docs = path.join(process.env.RESCUENET_REPO || path.resolve(__dirname, '..', '..', '..'), 'docs');
-  fs.copyFileSync(f, path.join(docs, 'CISC699_HardStop6_Revised_Report.docx'));
-  fs.copyFileSync(path.join(OUT, 'report.pdf'), path.join(docs, 'CISC699_HardStop6_Revised_Report.pdf'));
-  console.log('wrote docs/CISC699_HardStop6_Revised_Report.docx and .pdf');
+  const outName = FINAL ? 'CISC699_Final_Technical_Evidence_Report' : 'CISC699_HardStop6_Revised_Report';
+  fs.copyFileSync(f, path.join(docs, outName + '.docx'));
+  fs.copyFileSync(path.join(OUT, 'report.pdf'), path.join(docs, outName + '.pdf'));
+  console.log('wrote docs/' + outName + '.docx and .pdf');
 })().catch(e => { console.error(e); process.exit(1); });
