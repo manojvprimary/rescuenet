@@ -4,7 +4,7 @@ Outputs of the re-run made for the final package. Nothing in this folder changes
 
 | File | What it is | How it was made |
 |---|---|---|
-| `jest-results.json` | All tests: 185 passed, 0 failed, 11 suites | `npx jest --json --outputFile=docs/evidence/final/jest-results.json` |
+| `jest-results.json` | All tests: 189 passed, 0 failed, 11 suites | `npx jest --json --outputFile=docs/evidence/final/jest-results.json` |
 | `typecheck.txt` | `tsc --noEmit` output and exit code (0) | `npx tsc --noEmit` |
 | `compare-formulas-output.txt` | Offline before/after comparison and its result hash `4889003d…0c2f9` | `npx ts-node scripts/compare-formulas.ts` |
 

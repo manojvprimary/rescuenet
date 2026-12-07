@@ -196,3 +196,48 @@ describe('v1 prompt is byte-identical to the original (golden files rendered fro
     expect(buildV1UserPrompt(JSON.parse(golden('v1-report-data.json')))).toBe(golden('v1-user-prompt.txt'));
   });
 });
+
+// ── B-14 / KI-23: the rule-based classifier and the v1 default profile read the report text too ───────────────
+describe('text-only injury reports on the rule-based and default-profile paths (B-14)', () => {
+  const textOnly = { species: 'dog', reporterSituation: 'He was hit by a car, is bleeding and cannot stand.', imageAnalysis: { species: 'dog', injuryIndicators: [] } };
+  const negated  = { species: 'dog', reporterSituation: 'A dog is wandering. No visible injuries.', imageAnalysis: { species: 'dog', injuryIndicators: [] } };
+
+  it('rule-based hard constraints add has_vet for a text-only injury, and not for a negated one', () => {
+    expect(ruleBasedHardConstraints(textOnly)).toEqual(['has_vet', 'accepts_species:dog']);
+    expect(ruleBasedHardConstraints(negated)).toEqual(['accepts_species:dog']);
+  });
+
+  it('rule-based probabilities treat a text-only injury as INJURED_CRITICAL, and a negated one as routine', () => {
+    expect(ruleBasedProbabilities(textOnly).INJURED_CRITICAL).toBeGreaterThan(0.5);
+    expect(ruleBasedProbabilities(negated).STABLE_ROUTINE).toBeGreaterThan(0.5);
+  });
+
+  describe('v1 default profile (Bedrock error in llm mode)', () => {
+    const OLD = process.env;
+    beforeEach(() => {
+      jest.resetModules();
+      sendBedrock.mockReset(); sendDdb.mockReset(); sendDdb.mockResolvedValue({});
+      process.env = { ...OLD, MODEL_ID: 'm', CASES_TABLE: 't', REGION: 'us-east-1' };
+      delete process.env.WEIGHTING_MODE;
+      sendBedrock.mockRejectedValue(new Error('ThrottlingException'));
+    });
+    afterAll(() => { process.env = OLD; });
+    const load = () => require('../lambda/needs-profile/index').handler as (e: unknown) => Promise<unknown>;
+
+    it('a text-only injury gets the vet requirement and the injured weights', async () => {
+      await load()({ detail: { caseId: 'c4', reportData: textOnly } });
+      const p = storedProfile();
+      expect(p.hardConstraints).toEqual(['has_vet', 'accepts_species:dog']);
+      expect(p.softWeights.vet_care).toBe(0.4);
+      expect(p.urgencyLevel).toBe('HIGH');
+    });
+
+    it('a report with no injury cue is unchanged: no vet requirement, routine weights', async () => {
+      await load()({ detail: { caseId: 'c5', reportData: negated } });
+      const p = storedProfile();
+      expect(p.hardConstraints).toEqual(['accepts_species:dog']);
+      expect(p.softWeights.vet_care).toBe(0.05);
+      expect(p.urgencyLevel).toBe('MEDIUM');
+    });
+  });
+});

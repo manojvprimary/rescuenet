@@ -9,7 +9,7 @@ Reproduce (deterministic, no AWS):
 ```bash
 npx ts-node scripts/compare-formulas.ts          # writes formula-comparison.json, prints the table and a result hash
 npx jest test/formula.test.ts                    # 48 tests: flag, eligibility, five regression cases, malformed classifier output
-npm test                                         # 185 tests in 11 suites (172 in 9 suites when this folder was written; the independent-annotation kappa tests and the arbitrator handler tests were added after)
+npm test                                         # 189 tests in 11 suites (172 in 9 suites when this folder was written; the independent-annotation kappa tests and the arbitrator handler tests were added after)
 ```
 
 What `formula-comparison.json` shows (production code paths in `lambda/shared/match.ts`, same inputs):

@@ -4,7 +4,7 @@ import { ddb, NeedsProfile } from '../shared/utils';
 import { deriveWeights, loadVectors, WEIGHTS_VERSION } from '../shared/weights';
 import {
   buildClassifierPrompt, buildV1UserPrompt, CLASSIFIER_SYSTEM_PROMPT, V1_SYSTEM_PROMPT, parseClassifierResponse, parseWeightingMode,
-  failSafeArchetype, failSafeHardConstraints, WeightingMode,
+  failSafeArchetype, failSafeHardConstraints, hasInjuryCue, WeightingMode,
 } from '../shared/needs-classifier';
 
 const bedrock = new BedrockRuntimeClient({ region: process.env.REGION });
@@ -116,8 +116,7 @@ async function buildArchetypeProfile(reportData: Record<string, unknown>, mode: 
 
 function buildDefaultProfile(reportData: Record<string, unknown>): NeedsProfile {
   const imageData      = (reportData.imageAnalysis ?? {}) as Record<string, unknown>;
-  const injuryCount    = ((imageData.injuryIndicators ?? []) as string[]).length;
-  const hasInjury      = injuryCount > 0;
+  const hasInjury      = hasInjuryCue(reportData);   // photo indicators or injury words in the text (KI-23 / B-14)
   const reporterText   = String(reportData.reporterSituation ?? '').toLowerCase();
   const reporterCanHold = !reporterText.includes('cannot') && !reporterText.includes("can't");
 

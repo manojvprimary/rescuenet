@@ -123,8 +123,7 @@ export function parseClassifierResponse(text: string): ClassifierResult | null {
 // compared against. Same signals the existing buildDefaultProfile already reads.
 
 export function ruleBasedProbabilities(reportData: Record<string, unknown>): Probabilities {
-  const image = (reportData.imageAnalysis ?? {}) as Record<string, unknown>;
-  const injured = Array.isArray(image.injuryIndicators) && image.injuryIndicators.length > 0;
+  const injured = hasInjuryCue(reportData);   // photo indicators or injury words in the text (KI-23 / B-14)
   const text = String(reportData.reporterSituation ?? '').toLowerCase();
   const cannotHold = /\b(cannot|can't|cant|unable to)\b[^.]{0,40}\b(hold|catch|keep|contain)/.test(text);
   const p: Probabilities = injured && cannotHold
@@ -140,7 +139,7 @@ export function ruleBasedProbabilities(reportData: Record<string, unknown>): Pro
 /** Hard constraints from structured fields, matching what the v1 default profile derives. */
 export function ruleBasedHardConstraints(reportData: Record<string, unknown>): string[] {
   const image = (reportData.imageAnalysis ?? {}) as Record<string, unknown>;
-  const injured = Array.isArray(image.injuryIndicators) && image.injuryIndicators.length > 0;
+  const injured = hasInjuryCue(reportData);   // photo indicators or injury words in the text (KI-23 / B-14)
   const species = ((image.species as string | undefined) ?? (reportData.species as string | undefined) ?? 'unknown').toLowerCase();
   const speciesConstraint = species === 'unknown' ? [] : [`accepts_species:${species}`];
   return injured ? ['has_vet', ...speciesConstraint] : speciesConstraint;
