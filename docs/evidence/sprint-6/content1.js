@@ -92,7 +92,7 @@ module.exports = function content1(ctx) {
       ['Output used', 'Section 12 of this document; `KNOWN_ISSUES.md` (KI-25 and KI-26 added, both later fixed); `docs/evidence/final/`; AI log Entry 34.'],
       ['Affected section / artifact', 'Documentation only. No application code, fixture, annotation, AHP judgment or pre-registered result file was changed.'],
       ['Human verification', 'Executed by the assistant: 189 of 189 tests, type check, both result hashes reproduced, and a credential scan. **Not verified:** the resource assessments in 12.2 (judgments, not re-fetched), the complexity table (read from code, not measured), the KI-25 and KI-26 fixes are tested only with mocked AWS clients, not on the deployed stack.'],
-      ['Final student revisions', 'To be recorded by the student.'],
+      ['Final student revisions', 'On 2026-12-06 I answered six understanding questions in chat (AHP, the score, SYN-04, how routing is judged and what kappa shows, the AHP claim, and the three code changes made after the evidence runs); my answers are recorded verbatim in `docs/AI_USE_LOG.md` Entry 34. I decided KI-25, KI-26 and B-14 should be fixed (against the assistant\'s lean to leave B-14), chose no LICENSE, and approved the commit, push and tag. I have not read the code diffs line by line.'],
     ], { size: 16 }));
     k.push(gap(100));
   }
