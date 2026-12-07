@@ -1,5 +1,5 @@
-// Handler-level tests for the arbitrator's scoring path (final package, KI-25).
-// The pure scoring is tested elsewhere; this file covers what the handler does when the needs profile is missing.
+// Handler-level tests for the arbitrator (final package): the missing needs profile (KI-25) and the atomic bid window (KI-26).
+// The pure scoring is tested elsewhere. DynamoDB and EventBridge are mocked, so these tests do not prove behavior on the deployed stack.
 // DynamoDB and EventBridge are mocked; no AWS account is used.
 
 const send = jest.fn();
@@ -17,7 +17,7 @@ jest.mock('@aws-sdk/lib-dynamodb', () => ({
   GetCommand: jest.fn((input: unknown) => ({ kind: 'Get', input })),
 }));
 
-type Cmd = { kind: string; input: { TableName?: string; ExpressionAttributeValues?: Record<string, unknown> } };
+type Cmd = { kind: string; input: { TableName?: string; ConditionExpression?: string; ExpressionAttributeValues?: Record<string, unknown> } };
 
 const bid = (shelterId: string, over: Record<string, unknown> = {}) => ({
   caseId: 'c1', shelterId, shelterName: shelterId, availableSlots: 3, hasVetOnSite: true,
@@ -99,5 +99,68 @@ describe('arbitrator: needs profile missing when the bid window closes (KI-25)',
     await load()(closed);
     expect(statusUpdates()).toEqual(['ESCALATED']);
     expect(eventTypes()).not.toContain('CaseAssigned');
+  });
+});
+
+describe('arbitrator: opening the bid window is atomic (KI-26)', () => {
+  const OLD = process.env;
+  const load = () => require('../lambda/arbitrator/index').handler as (e: unknown) => Promise<unknown>;
+  const shelterBid = { 'detail-type': 'ShelterBid', detail: bid('shelter-A') };
+  const conditionalFailure = Object.assign(new Error('The conditional request failed'), { name: 'ConditionalCheckFailedException' });
+
+  beforeEach(() => {
+    jest.resetModules(); jest.useFakeTimers();
+    send.mockReset(); putEvent.mockReset(); putEvent.mockResolvedValue(undefined);
+    process.env = { ...OLD, CASES_TABLE: 'cases', BIDS_TABLE: 'bids', SHELTERS_TABLE: 'shelters' };
+    delete process.env.BID_WINDOW_SECONDS;
+  });
+  afterEach(() => { jest.useRealTimers(); });
+  afterAll(() => { process.env = OLD; });
+
+  const windowWrites = () => (send.mock.calls as [Cmd][]).map(c => c[0]).filter(c => c.kind === 'Update' && c.input.TableName === 'cases');
+
+  it('the first bid opens the window with a conditional write and fires BidWindowClosed after the window', async () => {
+    send.mockResolvedValue({});
+    const p = load()(shelterBid);
+    await jest.advanceTimersByTimeAsync(15000);
+    await p;
+    expect(windowWrites()).toHaveLength(1);
+    expect(windowWrites()[0].input.ConditionExpression).toBe('attribute_not_exists(bidWindowScheduled)');
+    expect(eventTypes()).toEqual(['BidWindowClosed']);
+  });
+
+  it('a bid that loses the race stores its bid but does not open a second window or fire BidWindowClosed', async () => {
+    send.mockImplementation(async (cmd: Cmd) => {
+      if (cmd.kind === 'Update' && cmd.input.ConditionExpression) throw conditionalFailure;
+      return {};
+    });
+    await load()(shelterBid);
+    expect((send.mock.calls as [Cmd][]).some(c => c[0].kind === 'Put' && c[0].input.TableName === 'bids')).toBe(true);
+    expect(eventTypes()).toEqual([]);
+  });
+
+  it('two bids at the same moment fire BidWindowClosed exactly once', async () => {
+    let claimed = false;
+    send.mockImplementation(async (cmd: Cmd) => {
+      if (cmd.kind === 'Update' && cmd.input.ConditionExpression) {
+        if (claimed) throw conditionalFailure;
+        claimed = true;
+      }
+      return {};
+    });
+    const handler = load();
+    const both = Promise.all([handler(shelterBid), handler({ ...shelterBid, detail: bid('shelter-B') })]);
+    await jest.advanceTimersByTimeAsync(15000);
+    await both;
+    expect(eventTypes()).toEqual(['BidWindowClosed']);
+  });
+
+  it('any other DynamoDB error is not swallowed', async () => {
+    send.mockImplementation(async (cmd: Cmd) => {
+      if (cmd.kind === 'Update') throw Object.assign(new Error('throttled'), { name: 'ProvisionedThroughputExceededException' });
+      return {};
+    });
+    await expect(load()(shelterBid)).rejects.toThrow('throttled');
+    expect(eventTypes()).toEqual([]);
   });
 });

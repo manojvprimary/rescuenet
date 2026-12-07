@@ -6,13 +6,13 @@ Format: newest first. Versions are git tags. Each entry lists what changed and w
 
 ### Added
 - Report Section 12 (rubric map, resource evaluation, complexity and failure-path analysis, requirement-to-test matrix, quality-of-life analysis, provenance) and the final report `docs/CISC699_Final_Technical_Evidence_Report.{docx,pdf}`, built with `FINAL=1 node build.js` from `docs/evidence/sprint-6/`.
-- `test/arbitrator.test.ts`: 5 handler-level tests (missing needs profile escalates; profile arriving during the retry scores normally; present at once; no bids; every bid fails a hard constraint).
-- `docs/evidence/final/`: jest results (181 of 181), type-check output and the offline comparison output from the 2026-12-06 re-run.
-- KI-25 (the arbitrator scored with no hard constraints when the needs profile was missing) and KI-26 (possible duplicate bid window), found by reading the code. KI-25 is fixed (see Changed); KI-26 is documented, not fixed.
+- `test/arbitrator.test.ts`: 9 handler-level tests (missing needs profile escalates; profile arriving during the retry scores normally; present at once; no bids; every bid fails a hard constraint; the bid window opens exactly once under two simultaneous bids; the losing bid does not open a window; other DynamoDB errors are re-thrown).
+- `docs/evidence/final/`: jest results (185 of 185), type-check output and the offline comparison output from the 2026-12-06 re-run.
+- KI-25 (the arbitrator scored with no hard constraints when the needs profile was missing) and KI-26 (possible duplicate bid window), found by reading the code. Both are fixed (see Changed).
 - AI log Entry 34.
 
 ### Changed
-- **Application code (one change, not deployed):** `lambda/arbitrator/index.ts` now escalates a case when the needs profile is still missing after the 4 s retry, instead of scoring with a default profile that had no hard constraints (KI-25). The unused `defaultProfile()` was removed. Made after the evidence runs; no result, fixture, annotation or hash changed.
+- **Application code (two changes in `lambda/arbitrator/index.ts`, both made after the evidence runs, neither deployed):** (1) KI-25: a case is escalated when the needs profile is still missing after the 4 s retry, instead of being scored with a default profile that had no hard constraints; the unused `defaultProfile()` was removed. (2) KI-26: the bid window is opened with one conditional update (`attribute_not_exists(bidWindowScheduled)`) instead of a read followed by an unconditional write, so two simultaneous bids cannot open two windows. No result, fixture, annotation or hash changed.
 - `KNOWN_ISSUES.md` header and KI-03 (resolved 2026-10-18); `README.md` (final-package section, current test counts); `docs/evidence/sprint-7/README.md` (test count).
 
 ### Not changed (deliberately)

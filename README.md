@@ -17,7 +17,7 @@ Full write-up, architecture diagrams, and a screenshot-by-screenshot use-case wa
 ```bash
 npm ci
 npm run typecheck                        # expect no output
-npm test                                 # expect 181 tests in 11 suites, all passing (about 20 s)
+npm test                                 # expect 185 tests in 11 suites, all passing (about 20 s)
 npx ts-node scripts/compare-formulas.ts  # offline demo: production vs revised formula on the 12 informative cases
                                          # expect result hash 4889003df6bed984459cc6b9d920a37d07acbf9652e74f1f034a0f558fb0c2f9
 npx ts-node scripts/run-ablation.ts      # pre-registered 4 x 4 ablation; expect result hash 45369f37a0ab9a73839786df69899be8d87f1b474a17d964218dcd2fe2af947b
@@ -27,7 +27,7 @@ npx ts-node scripts/run-ablation.ts      # pre-registered 4 x 4 ablation; expect
 
 **What the evidence shows, and what it does not.** On 12 informative synthetic cases the original scoring formula limited what any weighting could do (7 of 12 correct under every weighting). Counting capacity once, with an open-slot eligibility rule, raised case-specific weightings to 10 or 11 of 12, but the best contrast is 3 to 0 (p = 0.25), so it is not statistically established. The AHP path improves auditability and reproducibility; it is **not** shown to be more accurate. All cases are synthetic; one independent annotator agreed on 13 of 15 (kappa 0.75). Nothing about the revised formula is deployed.
 
-**Known issues and open work.** `KNOWN_ISSUES.md` lists KI-01 to KI-26 with status, including two found in the final review (KI-25, fixed by escalating instead of scoring without constraints, not deployed; KI-26, documented only). Not done: a fresh independently labelled case set, a second annotator, a real de-identified case, supervisor review, a live run of the revised formula.
+**Known issues and open work.** `KNOWN_ISSUES.md` lists KI-01 to KI-26 with status, including two found in the final review and fixed after the evidence runs (KI-25: escalate instead of scoring without hard constraints; KI-26: open the bid window with a conditional write; both tested only with mocked AWS clients and not deployed). Not done: a fresh independently labelled case set, a second annotator, a real de-identified case, supervisor review, a live run of the revised formula.
 
 **Provenance, AI use and license.** Most of the code, tests and report were written by an AI assistant at the author's direction and verified by execution; `docs/AI_USE_LOG.md` (34 entries) records each use and report Section 12.6 gives a component-by-component table. Third-party packages keep their own licenses. Repository license: see the `LICENSE` file if present; if there is none, all rights are reserved by the author and the code is submitted for academic assessment.
 
@@ -80,7 +80,7 @@ rescuenet/
 │
 ├── eval/                       # Evaluation harness, fixtures, annotations, AHP judgments, frozen v1 profiles, results
 ├── scripts/                    # smoke test, harness CLIs, AHP elicit/adopt/build, live Bedrock freeze/classify, evidence capture
-├── test/                       # Jest tests (181 in 11 suites); run with `npm test`
+├── test/                       # Jest tests (185 in 11 suites); run with `npm test`
 │
 ├── mobile/                     # Expo React Native app (own package.json, deploys independently)
 │   ├── app/                    # Screens (file-based routing via Expo Router)
@@ -158,7 +158,7 @@ These steps need no AWS account and no deployment. They install dependencies, ty
 nvm use 20            # reads .nvmrc; Lambda runs Node 20. (Developed on Node 25.9, see docs/RISK_LOG.md R-05)
 npm ci                # exact versions from package-lock.json
 npm run typecheck     # tsc --noEmit over every Lambda; expect no output
-npm test              # Jest; all tests pass (36 at the v0.1.0 baseline, 181 in the final package)
+npm test              # Jest; all tests pass (36 at the v0.1.0 baseline, 185 in the final package)
 npm run smoke         # runs scripts/smoke-weights.ts; expect "SMOKE TEST PASSED" and exit code 0
 ```
 
@@ -172,7 +172,7 @@ Everything below runs offline from a clone; none of it touches AWS. Use Node 20 
 
 ```bash
 npm ci
-npm run typecheck && npm test            # all tests pass (108 at Hard Stop 3, 181 now)
+npm run typecheck && npm test            # all tests pass (108 at Hard Stop 3, 185 now)
 npm run smoke                            # weight blend + fallback + species check
 npx ts-node scripts/run-eval.ts          # harness: 8 synthetic cases, rule-based classifier, current AHP vectors
 npx ts-node scripts/run-eval.ts --classifier file:eval/results/classifier-recorded-2026-10-11T01-12-15-757Z.json

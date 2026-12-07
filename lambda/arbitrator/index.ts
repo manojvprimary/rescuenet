@@ -29,23 +29,23 @@ async function accumulateBid(bid: ShelterBid) {
     Item:      { ...bid, ttl: ttl1h() },
   }));
 
-  // Check if bid window already started
-  const caseItem = await ddb.send(new GetCommand({
-    TableName: process.env.CASES_TABLE!,
-    Key:       { caseId: bid.caseId },
-  }));
-  if (caseItem.Item?.bidWindowScheduled) {
-    console.log(`Window already scheduled for ${bid.caseId} — waiting`);
-    return;
+  // Open the bid window atomically (KI-26): the conditional write succeeds for exactly one invocation, so two
+  // bids that arrive together cannot both open a window and fire BidWindowClosed twice.
+  try {
+    await ddb.send(new UpdateCommand({
+      TableName: process.env.CASES_TABLE!,
+      Key:       { caseId: bid.caseId },
+      UpdateExpression: 'SET bidWindowScheduled = :t, bidWindowOpensAt = :now',
+      ConditionExpression: 'attribute_not_exists(bidWindowScheduled)',
+      ExpressionAttributeValues: { ':t': true, ':now': new Date().toISOString() },
+    }));
+  } catch (err) {
+    if ((err as { name?: string }).name === 'ConditionalCheckFailedException') {
+      console.log(`Window already scheduled for ${bid.caseId} — waiting`);
+      return;
+    }
+    throw err;
   }
-
-  // Mark window as started, then sleep for the bid window duration
-  await ddb.send(new UpdateCommand({
-    TableName: process.env.CASES_TABLE!,
-    Key:       { caseId: bid.caseId },
-    UpdateExpression: 'SET bidWindowScheduled = :t, bidWindowOpensAt = :now',
-    ExpressionAttributeValues: { ':t': true, ':now': new Date().toISOString() },
-  }));
 
   console.log(`Bid window open for ${bid.caseId} — waiting ${BID_WINDOW_MS}ms`);
   await sleep(BID_WINDOW_MS);
